@@ -1,0 +1,121 @@
+# Meta Ads Copilot: an agentic, multi-source RAG
+
+An assistant for Facebook and Instagram advertisers. It chooses by itself which sources a question needs, queries them,
+combines the results, checks its own answer and shows its sources and every action.
+
+It is the evolution of a classic RAG, [MetaAds_Assistant](https://github.com/BennjimaTakwa/MetaAds_Assistant):
+the corpus and the retriever are reused without any change ([`src/`](src/), [`data/`](data/)), and an agentic layer is added ([`agentic/`](agentic/)).
+
+| Source | Content | Tool |
+|---|---|---|
+| 📄 Documents | 26 official Meta Help Center articles (5 PDFs, 151 chunks) | retriever of the previous project (Chroma, `bge-small-en-v1.5`) |
+| 🗄️ SQL | campaigns, ad sets and daily results of a **fictional** store (3 tables, 817 days of results) | `SELECT` written by the LLM, read-only |
+| 🌐 Web | news, versions, industry benchmarks | `ddgs` search (no API key), page links kept |
+
+## Architecture
+
+The same LangGraph graph serves both architectures; only the "tools" of the main agent change.
+
+```mermaid
+flowchart LR
+    Q([Question]) --> G[guard_input<br/>length, prompt injection]
+    G -- blocked --> F
+    G --> A{{agent<br/>LLM decision}}
+    A -- tool calls --> T[tools<br/>run in parallel]
+    T -- observations --> A
+    A -- draft --> R[reflect<br/>exact checks + LLM]
+    R -- revise / search --> A
+    R -- accept --> F[finalize<br/>citations, figures]
+    F --> O([Answer + sources + trace])
+```
+
+- **Single agent** (main): the agent has the three tools `search_documents`, `query_database`, `search_web`.
+- **Multi-agent** (alternative): the agent is an orchestrator, and its tools are three specialised agents (documents, SQL, Web),
+  each with its own graph, prompt and tool.
+- **Campaign auditor** (extra agent): `measure (SQL) -> detect (rules) -> advise (documents) -> report (LLM)`.
+  The metrics come from a fixed SQL query and the alerts from Meta's published numeric rules
+  (about 50 results in the week after an edit, daily budget of at least 5 times the cost goal...), so the diagnosis is complete and reproducible.
+- **MCP server**: the three tools are also available to any MCP client.
+
+| Requirement | Where |
+|---|---|
+| Dynamic choice and combination of tools | [`agentic/graph.py`](agentic/graph.py), [`agentic/prompts.py`](agentic/prompts.py) |
+| Query reformulation | the tools explain each failure to the agent: [`agentic/tools.py`](agentic/tools.py) |
+| Reflection | `reflect` node: exact rules (figures, citations), then an LLM review (once per question) |
+| State and conversation memory | LangGraph state + checkpointer, one thread per conversation, last 3 turns sent to the LLM |
+| Limits | 6 decisions per question, 3 per specialist, 4 calls per step, 2 corrections, timeouts |
+| Errors | quota waits, model fallback, invalid tool calls, SQL errors, web failures: [`agentic/llm.py`](agentic/llm.py), [`agentic/execution.py`](agentic/execution.py) |
+| Traceability | every decision, query, observation and check, in the app and in `logs/`: [`agentic/context.py`](agentic/context.py) |
+
+### Guardrails
+
+- **Input**: length limit, pattern rules (English and French) and Llama Prompt Guard 2 against prompt injections; out-of-scope questions are refused.
+- **SQL**: the query is parsed and must be a single `SELECT`; the file is opened read-only; an SQLite authorizer denies everything but reading; 5 s timeout, 30 rows.
+- **Web**: results are given as untrusted data, and pages that contain instructions for an AI are removed.
+- **Output**: citations to sources that do not exist are removed, and figures not found in the sources are reported to the user.
+
+## Installation
+
+Requires Python 3.13 and a free [Groq API key](https://console.groq.com/keys).
+
+```bash
+git clone <repo-url>
+cd <repo-folder>
+python -m venv .venv
+.venv\Scripts\activate            # Windows   (macOS / Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+copy .env.example .env            # then write your key in .env   (macOS / Linux: cp)
+
+python ingest.py                  # builds the document index (chroma_db/)
+python db/create_database.py      # creates and fills db/meta_ads.db (already in the repository)
+```
+
+## Usage
+
+```bash
+streamlit run app.py                                                # interface
+python ask.py "Which campaign had the best ROAS in November 2026?"  # terminal, with every step (--multi for the other architecture)
+python mcp_server.py                                                # MCP server (stdio)
+pytest                                                              # offline tests: no API call, no quota used
+```
+
+To use the MCP server from an MCP client, declare the command `<path>/.venv/Scripts/python.exe <path>/mcp_server.py`.
+
+## Benchmark
+
+12 common questions: 6 on the documents (same source for both systems) and 6 that need the database, the Web, or several sources.
+Same LLM (`openai/gpt-oss-120b`), same settings, same retriever; the old code runs unchanged.
+
+```bash
+python -m benchmark.run_benchmark                    # classic and agentic RAG
+python -m benchmark.run_benchmark --systems multi    # multi-agent architecture
+python -m benchmark.judge                            # grades (expected facts + LLM judge from another model family)
+python -m benchmark.report                           # tables and charts
+```
+
+The free quota is 100 calls per day and per model: the runner saves each answer and continues where it stopped.
+The waiting time due to the quota is measured apart and is not counted in the latency.
+
+<!-- RESULTS -->
+
+## Project structure
+
+```
+├── data/, src/, ingest.py   # RAG of the previous project, unchanged
+├── db/                      # schema.sql, create_database.py, meta_ads.db
+├── agentic/
+│   ├── graph.py             # main graph (both architectures), reflection, memory
+│   ├── specialists.py       # documents, SQL and Web agents
+│   ├── auditor.py           # campaign auditor agent
+│   ├── tools.py, execution.py   # the three sources, parallel execution
+│   ├── database.py          # read-only SQL
+│   ├── guardrails.py        # input and output checks
+│   ├── context.py           # evidence ([D1], [S1], [W1]) and trace of a question
+│   └── llm.py, prompts.py, config.py
+├── benchmark/               # questions, runner, judge, report, results/
+├── tests/                   # offline tests with a scripted LLM
+├── app.py, ask.py           # Streamlit interface, terminal
+└── mcp_server.py
+```
+
+The campaign data is synthetic. This project is not affiliated with Meta.
