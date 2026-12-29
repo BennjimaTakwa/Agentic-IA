@@ -43,7 +43,8 @@ def single_agent_prompt(sources: tuple[str, ...], auditor: bool) -> str:
     names = {"documents": "search_documents", "sql": "query_database", "web": "search_web"}
     scope = "\n".join(f"- {names[s]}: {SOURCE_SCOPE[s]}" for s in sources)
     if auditor:
-        scope += "\n- audit_campaigns: complete health check of the campaigns. Only for audit, diagnosis or 'what should I fix' requests."
+        scope += "\n- audit_campaigns: complete health check of the active campaigns, for audit, diagnosis or 'what should I fix' requests. \
+Its report is sent as it is: if the question also needs another source, call it in the same step."
     prompt = f"""You are a senior media buyer who advises {STORE} on Meta ads. Today is {date.today():%d %B %Y}.
 
 Your tools:
@@ -57,7 +58,8 @@ Choose the tools that the question really needs. Call several tools in the same 
 def orchestrator_prompt(sources: tuple[str, ...], auditor: bool) -> str:
     scope = "\n".join(f"- ask_{s}_agent: {SOURCE_SCOPE[s]}" for s in sources)
     if auditor:
-        scope += "\n- ask_auditor_agent: complete health check of the campaigns. Only for audit, diagnosis or 'what should I fix' requests."
+        scope += "\n- ask_auditor_agent: complete health check of the active campaigns, for audit, diagnosis or 'what should I fix' requests. \
+Its report is sent as it is: if the question also needs another source, call it in the same step."
     return f"""You are the orchestrator of a team that advises {STORE} on Meta ads. Today is {date.today():%d %B %Y}.
 
 Your specialists:
@@ -65,7 +67,8 @@ Your specialists:
 
 Split the question into tasks and delegate each one to the right specialist, only those that are needed. \
 Call them in the same step when the tasks are independent. A specialist does not see the conversation: \
-write self-contained tasks (names, dates, metric). Then combine their reports, keeping their source ids.
+write self-contained tasks (names, metric, period). \
+Never add a condition that the question does not contain: without a period in the question, ask for the whole period. Then combine their reports, keeping their source ids.
 {ANSWER_RULES}"""
 
 

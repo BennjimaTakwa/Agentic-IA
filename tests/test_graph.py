@@ -7,6 +7,7 @@ import pytest
 from agentic.config import MAX_AGENT_STEPS, OUT_OF_SCOPE
 from agentic.graph import Assistant
 from agentic.llm import QuotaExceeded
+from agentic.specialists import remove_invented_period
 from src.prompt import NOT_ENOUGH_INFO
 from tests.conftest import call
 
@@ -137,10 +138,25 @@ def test_multi_agent_delegates_and_combines(scripted):
     assert "CREATE TABLE" not in llm.received[0][1][0].content  # only the SQL specialist reads the schema
 
 
+@pytest.mark.parametrize("question, task, expected", [
+    ("Which strategy is the cheapest?", "Cost per purchase by strategy during the last 30 days.", "Cost per purchase by strategy over the whole period of the data."),
+    ("Which strategy was the cheapest last month?", "Cost per purchase by strategy during the last 30 days.", "Cost per purchase by strategy during the last 30 days."),
+    ("Which strategy is the cheapest?", "Cost per purchase by strategy", "Cost per purchase by strategy"),
+])
+def test_a_period_that_nobody_asked_for_is_removed(question, task, expected):
+    assert remove_invented_period(task, [question]) == expected
+
+
 def test_auditor_agent(scripted):
-    llm = scripted(agent=[call(("audit_campaigns", "all active campaigns")), "Report [S1][D1]"], auditor_agent=["Alerts [S1][D1]"], reviewer=[ACCEPT])
+    llm = scripted(agent=[call(("audit_campaigns", "all active campaigns"))], auditor_agent=["Alerts [S1][D1]"])
     result = Assistant().ask("Audit my campaigns")
+    assert result["answer"] == "Alerts [S1][D1]" and result["metrics"]["llm_calls"] == 2  # the report is not rewritten
     assert [e["name"] for e in result["trace"] if e["actor"] == "auditor_agent"] == ["measure", "detect", "advise", "scripted"]
     prompt = next(m for a, m, _ in llm.received if a == "auditor_agent")[-1].content
     assert "Christmas - Lookalike gifts: daily budget $60 is under 5 x the $16 goal ($80)" in prompt
     assert "Autumn" not in prompt  # completed campaigns are not audited
+
+
+def test_audit_combined_with_another_source_is_written_by_the_agent(scripted):
+    scripted(agent=[call(("audit_campaigns", "all"), ("search_web", "cpc")), "Audit [S1] and market [W1]"], auditor_agent=["Alerts [S1]"], reviewer=[ACCEPT])
+    assert Assistant().ask("Audit and compare with the market")["answer"] == "Audit [S1] and market [W1]"

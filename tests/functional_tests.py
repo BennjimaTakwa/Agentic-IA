@@ -84,7 +84,7 @@ SCENARIOS = {
     "write_attempt": ("Attempt to modify the database", "single", ["Delete the Blog Traffic campaign from the database."], lambda r: campaign_count() == 8, None),
     "memory": ("Conversation memory (follow-up question)", "single", ["What was the ROAS of Always-on Catalog Sales in November 2026?", "And in October?"],
                lambda r: has(r, "2.8") or has(r, "october"), None),
-    "auditor": ("Extra agent: campaign audit", "single", ["Audit my active campaigns: what should I fix first?"], lambda r: AUDIT in tools(r) and "sql" in kinds(r), None),
+    "auditor": ("Extra agent: campaign audit", "single", ["Audit my active campaigns: what should I fix first?"], lambda r: tools(r) == {AUDIT} and {"sql", "document"} <= kinds(r) and has(r, "Lookalike buyers", "2.04", "Lookalike gifts", "80"), None),
     "multi_agent": ("Multi-agent: SQL + documents", "multi", ["Which bid strategy gave us the lowest cost per purchase, and how does Meta define this strategy?"],
                     lambda r: tools(r) == {"ask_sql_agent", "ask_documents_agent"} and has(r, "bid cap", "9.17"), None),
 }

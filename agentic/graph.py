@@ -35,6 +35,7 @@ from agentic.tools import TOOLS
 from src.prompt import NOT_ENOUGH_INFO
 
 ALL_SOURCES = ("documents", "sql", "web")
+AUDIT_TOOLS = ("audit_campaigns", "ask_auditor_agent")
 LAST_STEP = "Step limit reached. Write the final answer now with the evidence found, without calling a tool, and say what is missing."
 
 
@@ -90,6 +91,7 @@ def build_graph(architecture: str = "single", sources: tuple[str, ...] = ALL_SOU
             answer = CITATION.sub("", turn["answer"])[:MEMORY_ANSWER_CHARS]
             messages += [HumanMessage(turn["question"]), AIMessage(answer)]
         messages.append(HumanMessage(state["question"]))
+        runtime.context.user_messages = [m.content for m in messages if isinstance(m, HumanMessage)]
         return {"blocked": blocked, "messages": messages, "steps": 0, "revisions": 0, "verdict": "", "result": {}}
 
     def agent(state: AgentState, runtime: Runtime[TurnContext]) -> dict:
@@ -100,7 +102,12 @@ def build_graph(architecture: str = "single", sources: tuple[str, ...] = ALL_SOU
 
     def tools(state: AgentState, runtime: Runtime[TurnContext]) -> dict:
         calls = state["messages"][-1].tool_calls
-        return {"messages": state["messages"] + run_tool_calls(runtime.context, actor, calls, executors)}
+        results = run_tool_calls(runtime.context, actor, calls, executors)
+        # An audit asked alone is already a complete, sourced report: it is the answer. Rewriting it adds a cost and errors.
+        first_step = not any(isinstance(m, ToolMessage) for m in state["messages"])
+        if first_step and len(calls) == 1 and calls[0]["name"] in AUDIT_TOOLS and runtime.context.evidence.cited_in(results[0].content):
+            results.append(AIMessage(results[0].content))
+        return {"messages": state["messages"] + results}
 
     def reflect(state: AgentState, runtime: Runtime[TurnContext]) -> dict:
         """Check the draft: first with exact rules, then with the LLM."""
@@ -157,7 +164,7 @@ def build_graph(architecture: str = "single", sources: tuple[str, ...] = ALL_SOU
     graph.add_edge(START, "guard_input")
     graph.add_conditional_edges("guard_input", lambda s: "finalize" if s["blocked"] else "agent", ["agent", "finalize"])
     graph.add_conditional_edges("agent", after_agent, ["tools", "reflect", "finalize"])
-    graph.add_edge("tools", "agent")
+    graph.add_conditional_edges("tools", lambda s: "finalize" if isinstance(s["messages"][-1], AIMessage) else "agent", ["agent", "finalize"])
     graph.add_conditional_edges("reflect", lambda s: "finalize" if s["verdict"] == "accept" else "agent", ["agent", "finalize"])
     graph.add_edge("finalize", END)
     return graph.compile(checkpointer=memory or InMemorySaver(), name=architecture)
@@ -187,7 +194,7 @@ def review(ctx: TurnContext, state: AgentState, draft: str) -> tuple[str, str]:
     if any(e["kind"] == "llm" and e["actor"] == "reviewer" for e in ctx.trace.events):
         return "accept", "already corrected after the review"
 
-    evidence_text = "\n\n".join(f"[{s['id']}] {s['title']} {s['detail'] if s['kind'] == 'sql' else ''}\n{s['text'][:1200]}" for s in cited)
+    evidence_text = "\n\n".join(f"[{s['id']}] {s['title']} {s['detail'] if s['kind'] == 'sql' else ''}\n{s['text'][:3000 if s['kind'] == 'sql' else 1200]}" for s in cited)
     actions = "\n".join(f"- {e['name']}({e['input'][:150]}) -> {'ok' if e['ok'] else 'nothing useful'}" for e in tools_used)
     request = (
         f"Question: {state['question']}\n\nActions already done:\n{actions}\n\nEvidence cited by the draft:\n{evidence_text[:9000]}\n\n"

@@ -1,6 +1,7 @@
 """Grade the answers saved by run_benchmark.py. Results in benchmark/results/grades.json.
 
-    python -m benchmark.judge
+    python -m benchmark.judge              all the questions
+    python -m benchmark.judge docs         only the questions whose id starts with "docs"
 
 Two independent measures:
 - expected facts: share of the expected facts found in the answer (regular expressions, no LLM);
@@ -70,6 +71,8 @@ def main() -> None:
     grades = json.loads(GRADES_FILE.read_text(encoding="utf-8")) if GRADES_FILE.exists() else {}
     client = groq.Groq(api_key=api_key(), max_retries=0, timeout=90)
     for q in load_questions():
+        if sys.argv[1:] and not q["id"].startswith(tuple(sys.argv[1:])):
+            continue
         keys = [k for k in runs if k.endswith(f"|{q['id']}")]
         # Same judge call for all the systems of a question, so that they are graded with the same severity
         if not keys or all(k in grades and grades[k]["time"] == runs[k]["time"] for k in keys):

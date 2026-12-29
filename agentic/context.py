@@ -96,6 +96,7 @@ class TurnContext:
 
     model: str = MAIN_MODEL
     allow_fallback: bool = True  # False in the benchmark: every answer must come from the same model
+    user_messages: list[str] = field(default_factory=list)  # last questions of the user, to check the delegated tasks
     evidence: EvidenceBook = field(default_factory=EvidenceBook)
     trace: Trace = field(default_factory=Trace)
 
