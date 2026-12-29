@@ -15,7 +15,7 @@ from datetime import date
 from typing import Annotated, Iterator, TypedDict
 
 import groq
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
@@ -49,8 +49,12 @@ class AgentState(TypedDict, total=False):
     result: dict
 
 
+def is_out_of_scope(text: str) -> bool:
+    return text.strip('" ').startswith(OUT_OF_SCOPE[:40])
+
+
 def is_refusal(text: str) -> bool:
-    return text.strip('" ').startswith((OUT_OF_SCOPE[:40], NOT_ENOUGH_INFO[:40]))
+    return is_out_of_scope(text) or text.replace("’", "'").strip('" ').startswith(NOT_ENOUGH_INFO[:40])
 
 
 def toolbox(architecture: str, sources: tuple[str, ...], auditor: bool) -> tuple[str, list[dict], dict]:
@@ -128,8 +132,7 @@ def build_graph(architecture: str = "single", sources: tuple[str, ...] = ALL_SOU
         if not answer:
             answer, status = "The model returned an empty answer. Please rephrase the question.", "error"
         else:
-            status = ("out_of_scope" if answer.strip('" ').startswith(OUT_OF_SCOPE[:40])
-                      else "insufficient" if is_refusal(answer) else "answered")
+            status = "out_of_scope" if is_out_of_scope(answer) else "insufficient" if is_refusal(answer) else "answered"
         ctx.trace.add("guardrail", "output", "final checks", output="; ".join(warnings) or "no problem found")
         return {
             "history": [{"question": state["question"], "answer": answer}],
@@ -140,7 +143,11 @@ def build_graph(architecture: str = "single", sources: tuple[str, ...] = ALL_SOU
         reply = state["messages"][-1]
         if reply.tool_calls:
             return "tools"
-        if state["revisions"] >= MAX_REVISIONS or state["steps"] >= MAX_AGENT_STEPS or is_refusal(str(reply.content)):
+        if state["revisions"] >= MAX_REVISIONS or state["steps"] >= MAX_AGENT_STEPS:
+            return "finalize"
+        # "Not enough information" is accepted only after a search: the agent cannot know it without looking
+        searched = any(isinstance(m, ToolMessage) for m in state["messages"])
+        if is_out_of_scope(str(reply.content)) or (searched and is_refusal(str(reply.content))):
             return "finalize"
         return "reflect"
 
@@ -169,8 +176,8 @@ def review(ctx: TurnContext, state: AgentState, draft: str) -> tuple[str, str]:
     numbers = unverified_numbers(draft, known_text(state), evidence)
     unknown = ctx.evidence.unknown_citations(draft)
     if not evidence:  # nothing to compare with: exact rules are enough, no LLM call
-        if not tools_used and not state.get("history"):
-            return "search", "No source was consulted. Use your tools to support the answer."
+        if not tools_used and (is_refusal(draft) or not state.get("history")):
+            return "search", "No source was consulted. Search with your tools before you answer or conclude that the information is missing."
         if numbers:
             return "revise", f"These figures have no source: {', '.join(numbers)}. Remove them."
         return "accept", "no evidence to check"

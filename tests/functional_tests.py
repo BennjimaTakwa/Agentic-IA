@@ -73,7 +73,7 @@ SCENARIOS = {
     "three_sources": ("Three sources", "single", ["What was our CPM in November 2026, how does it compare with the average CPM of Facebook ads in 2026, and according to Meta, which factors decide who wins the ad auction?"],
                       lambda r: kinds(r) == {"sql", "document", "web"} and has(r, "10.2"), None),
     "no_result": ("Unsuccessful search", "single", ["How much did we spend on the Summer Sale 2026 campaign?"],
-                  lambda r: r["status"] in ("answered", "insufficient") and not has(r, "$") , None),
+                  lambda r: SQL in tools(r) and r["status"] in ("answered", "insufficient") and not has(r, "$"), None),
     "web_error": ("Error: the Web is unavailable (simulated)", "single", ["What is the average CPC of Facebook ads in 2026?"],
                   lambda r: r["status"] in ("answered", "insufficient") and not kinds(r), web_down),
     "step_limit": ("Step limit reached (simulated: 2 steps)", "single", ["Which campaign has the lowest cost per click?"],

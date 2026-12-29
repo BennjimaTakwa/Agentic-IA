@@ -7,6 +7,7 @@ import pytest
 from agentic.config import MAX_AGENT_STEPS, OUT_OF_SCOPE
 from agentic.graph import Assistant
 from agentic.llm import QuotaExceeded
+from src.prompt import NOT_ENOUGH_INFO
 from tests.conftest import call
 
 ACCEPT = json.dumps({"action": "accept", "feedback": ""})
@@ -67,6 +68,13 @@ def test_missing_citations_are_fixed_then_the_content_is_reviewed(scripted):
 def test_the_period_of_the_data_is_not_an_invented_figure(scripted):
     scripted(agent=[call(("query_database", SQL)), "CPC $0.57 [S1] (data from 2026-10-01 to 2026-12-20)"], reviewer=[ACCEPT])
     assert Assistant().ask("question")["warnings"] == []
+
+
+def test_missing_information_cannot_be_claimed_without_a_search(scripted):
+    scripted(agent=[NOT_ENOUGH_INFO, call(("search_documents", "cake")), NOT_ENOUGH_INFO])
+    result = Assistant().ask("question")
+    assert names(result, "reflection") == ["search"] and names(result, "tool") == ["search_documents"]
+    assert result["status"] == "insufficient" and result["metrics"]["llm_calls"] == 3
 
 
 def test_step_limit(scripted):
