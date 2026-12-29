@@ -60,7 +60,7 @@ Requires Python 3.13 and a free [Groq API key](https://console.groq.com/keys).
 
 ```bash
 git clone https://github.com/BennjimaTakwa/Agentic-IA.git
-cd <repo-folder>
+cd Agentic-IA
 python -m venv .venv
 .venv\Scripts\activate            # Windows   (macOS / Linux: source .venv/bin/activate)
 pip install -r requirements.txt
@@ -96,7 +96,31 @@ python -m benchmark.report                           # tables and charts
 The free quota is 100 calls per day and per model: the runner saves each answer and continues where it stopped.
 The waiting time due to the quota is measured apart and is not counted in the latency.
 
-<!-- RESULTS -->
+### Results
+
+Mean per question, one run per question. Quality is graded out of 5 by an LLM judge from another model family; "expected facts" is an exact check.
+
+**Same source for both: 6 questions on the documents**
+
+| System | Correctness | Expected facts | Time | LLM calls | Tokens |
+|---|---|---|---|---|---|
+| Classic RAG | 5.0 | 100% | 1.0 s | 1.0 | 2,025 |
+| Agentic RAG, documents only | 4.8 | 70% | 4.0 s | 3.3 | 5,192 |
+
+**Added value of SQL and the Web: 6 questions that the documents cannot answer alone**
+
+| System | Correctness | Expected facts | Time | LLM calls | Tokens |
+|---|---|---|---|---|---|
+| Classic RAG | 0.2 | 14% | 1.0 s | 1.0 | 1,733 |
+| Agentic RAG, 3 sources | 4.8 | 96% | 4.9 s | 4.7 | 9,258 |
+
+![Added value of SQL and the Web](benchmark/results/comparison_multi.png)
+
+- On the documents alone, the agent brings no gain: it costs 2.6 times more tokens and takes 4 times longer for slightly less complete answers.
+- The gain comes from the new sources: the classic RAG cannot answer these questions, and says so for 4 of the 6.
+- The judge is not enough to find every error. It noticed one wrong figure (a cost per purchase that also counts the leads), but it gave 5/5 to an answer whose advice no source supports. The output guardrail had flagged that answer to the user.
+
+The measurement of the multi-agent architecture is still running. Every table and question is in [benchmark/results/summary.md](benchmark/results/summary.md).
 
 ## Project structure
 
