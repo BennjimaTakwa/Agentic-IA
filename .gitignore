@@ -1,0 +1,20 @@
+# Secrets: the real API key lives here, never on GitHub
+.env
+
+# Virtual environment and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Vector store (rebuilt by running ingest.py)
+chroma_db/
+
+# Execution traces of the app (may contain the user questions)
+logs/
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
