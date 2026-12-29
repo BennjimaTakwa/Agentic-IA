@@ -136,6 +136,8 @@ def build_graph(architecture: str = "single", sources: tuple[str, ...] = ALL_SOU
         sources = ctx.evidence.cited_in(answer)
         if evidence and not sources and not is_refusal(answer):
             warnings.append("The answer does not cite its sources.")
+        if failed := sources_without_result(ctx.trace.events):
+            warnings.append(f"No usable result from: {', '.join(failed)}. The answer may be incomplete.")
         if not answer:
             answer, status = "The model returned an empty answer. Please rephrase the question.", "error"
         else:
@@ -168,6 +170,14 @@ def build_graph(architecture: str = "single", sources: tuple[str, ...] = ALL_SOU
     graph.add_conditional_edges("reflect", lambda s: "finalize" if s["verdict"] == "accept" else "agent", ["agent", "finalize"])
     graph.add_edge("finalize", END)
     return graph.compile(checkpointer=memory or InMemorySaver(), name=architecture)
+
+
+def sources_without_result(events: list[dict]) -> list[str]:
+    """Sources that were called and never answered, so that the user knows when a source is unavailable."""
+    tool_events = [e for e in events if e["kind"] == "tool"]
+    worked = {e["name"] for e in tool_events if e["ok"]}
+    names = {"search_documents": "documents", "query_database": "SQL database", "search_web": "Web"}
+    return [label for tool, label in names.items() if tool not in worked and any(e["name"] == tool for e in tool_events)]
 
 
 def known_text(state: AgentState) -> str:

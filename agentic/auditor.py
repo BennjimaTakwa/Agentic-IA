@@ -52,6 +52,7 @@ class AuditState(TypedDict, total=False):
     rows: list[dict]
     metrics_text: str
     alerts: list[tuple[str, str]]
+    strengths: list[str]
     guidance: str
     report: str
 
@@ -77,6 +78,13 @@ def detect_alerts(rows: list[dict]) -> list[tuple[str, str]]:
     return alerts
 
 
+def detect_strengths(rows: list[dict]) -> list[str]:
+    """Sales and leads ad sets without any alert. Also computed: the LLM once praised campaigns that were under their goal."""
+    healthy = [r for r in rows if r["objective"] in ("Sales", "Leads") and not detect_alerts([r]) and r["conversions_7d"]]
+    return [f"{r['ad_set']}: no alert, 7-day cost per conversion ${r['cost_per_conversion_7d']:.2f}"
+            + (f", 7-day ROAS {r['roas_7d']:.2f}" if r["objective"] == "Sales" else "") for r in healthy]
+
+
 def measure(state: AuditState, runtime: Runtime[TurnContext]) -> dict:
     columns, rows, _ = run_query(METRICS_SQL)
     focus = state["focus"].lower()
@@ -89,10 +97,10 @@ def measure(state: AuditState, runtime: Runtime[TurnContext]) -> dict:
 
 
 def detect(state: AuditState, runtime: Runtime[TurnContext]) -> dict:
-    alerts = detect_alerts(state["rows"])
+    alerts, strengths = detect_alerts(state["rows"]), detect_strengths(state["rows"])
     runtime.context.trace.add("tool", "auditor_agent", "detect", input="Meta's numeric rules",
-                              output="\n".join(text for _, text in alerts) or "no alert", ok=True)
-    return {"alerts": alerts}
+                              output="\n".join([text for _, text in alerts] + strengths) or "no alert", ok=True)
+    return {"alerts": alerts, "strengths": strengths}
 
 
 def advise(state: AuditState, runtime: Runtime[TurnContext]) -> dict:
@@ -109,8 +117,9 @@ def advise(state: AuditState, runtime: Runtime[TurnContext]) -> dict:
 
 def report(state: AuditState, runtime: Runtime[TurnContext]) -> dict:
     alerts = "\n".join(f"- {text}" for _, text in state["alerts"]) or "- none"
+    strengths = "\n".join(f"- {text}" for text in state["strengths"]) or "- none"
     prompt = (f"Request: {state['focus']}\n\nMetrics of the last 7 days {state['metrics_text']}\n\n"
-              f"Alerts:\n{alerts}\n\nMeta's recommendations:\n{state['guidance'] or 'none needed'}")
+              f"Alerts:\n{alerts}\n\nWorks well:\n{strengths}\n\nMeta's recommendations:\n{state['guidance'] or 'none needed'}")
     reply = call_llm(runtime.context, "auditor_agent", [SystemMessage(AUDIT_PROMPT), HumanMessage(prompt)])
     return {"report": clean_text(str(reply.content))}
 

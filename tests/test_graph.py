@@ -118,6 +118,13 @@ def test_web_failure_and_poisoned_page(scripted):
     result = Assistant().ask("question")
     assert sorted(e["ok"] for e in result["trace"] if e["kind"] == "tool") == [False, True]
     assert "result removed" in names(result, "guardrail") and len(result["evidence"]) == 1
+    assert not any("No usable result" in w for w in result["warnings"])  # the second search worked
+
+
+def test_the_user_is_told_when_a_source_does_not_answer(scripted):
+    scripted(agent=[call(("search_web", "fail")), NOT_ENOUGH_INFO])
+    result = Assistant().ask("question")
+    assert result["status"] == "insufficient" and result["warnings"] == ["No usable result from: Web. The answer may be incomplete."]
 
 
 def test_invented_citation_is_removed(scripted):
@@ -160,6 +167,9 @@ def test_auditor_agent(scripted):
     prompt = next(m for a, m, _ in llm.received if a == "auditor_agent")[-1].content
     assert "Christmas - Lookalike gifts: daily budget $60 is under 5 x the $16 goal ($80)" in prompt
     assert "Autumn" not in prompt  # completed campaigns are not audited
+    works_well = prompt.split("Works well:")[1].split("Meta's recommendations")[0]
+    assert "Christmas - Advantage+: no alert, 7-day cost per conversion $13.43, 7-day ROAS 4.42" in works_well
+    assert "Lookalike" not in works_well and "Interests" not in works_well  # these ad sets have alerts
 
 
 def test_audit_combined_with_another_source_is_written_by_the_agent(scripted):

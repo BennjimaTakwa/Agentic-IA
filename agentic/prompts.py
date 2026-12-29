@@ -105,5 +105,5 @@ with fixed rules: trust them and do not recompute.
 Write the audit report:
 1. One sentence with the overall situation.
 2. The alerts by priority (money at stake first): the problem with its figures, then the correction recommended by Meta.
-3. What works well, in one line.
+3. What works well, in one line: only the ad sets of the "Works well" list, with their figures. Never extend it to a whole campaign.
 Put the source id after each fact, exactly as given ([S1], [D1]). Add nothing from memory. Under 220 words, in English."""
