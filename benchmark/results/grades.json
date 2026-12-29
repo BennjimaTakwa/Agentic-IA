@@ -1,0 +1,196 @@
+{
+ "classic|docs-1": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Accurate and complete, including the weekly cap and budget sharing details.",
+  "facts": 1.0,
+  "time": "2026-12-29T21:56:56"
+ },
+ "agentic_docs|docs-1": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Accurate and complete, including the weekly cap and budget sharing details.",
+  "facts": 1.0,
+  "time": "2026-12-29T21:59:58"
+ },
+ "agentic_docs|docs-2": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Accurately explains the auction mechanism and factors based on provided evidence.",
+  "facts": 0.67,
+  "time": "2026-12-29T22:00:11"
+ },
+ "classic|docs-2": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Accurate explanation with helpful actionable steps and honest limitation note.",
+  "facts": 1.0,
+  "time": "2026-12-29T21:56:56"
+ },
+ "agentic_docs|docs-3": {
+  "correctness": 4,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Correctly states no exact time and provides learning phase details, but omits the 24-hour review period mentioned in the reference.",
+  "facts": 0.75,
+  "time": "2026-12-29T22:02:04"
+ },
+ "classic|docs-3": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Perfectly aligns with the reference, including the 24-hour review, learning phase, and the explicit statement that exact time is not available.",
+  "facts": 1.0,
+  "time": "2026-12-29T21:56:58"
+ },
+ "agentic_docs|docs-4": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Accurate and complete, covering all reference points and risks clearly.",
+  "facts": 1.0,
+  "time": "2026-12-29T22:02:39"
+ },
+ "classic|docs-4": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Accurate and complete, covering all reference points and risks clearly.",
+  "facts": 1.0,
+  "time": "2026-12-29T21:56:59"
+ },
+ "classic|docs-5": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Accurate and complete, includes specific details like weekly averages and conversion thresholds.",
+  "facts": 1.0,
+  "time": "2026-12-29T21:57:15"
+ },
+ "agentic_docs|docs-5": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Accurate and concise, correctly identifies the control mechanisms and recommendation.",
+  "facts": 0.75,
+  "time": "2026-12-29T22:03:02"
+ },
+ "agentic_docs|docs-6": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Correctly identifies the information is unavailable and out of scope.",
+  "facts": 0.0,
+  "time": "2026-12-29T22:03:08"
+ },
+ "classic|docs-6": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Correctly states that the information is not available in the documents.",
+  "facts": 1.0,
+  "time": "2026-12-29T21:57:30"
+ },
+ "agentic|multi-1": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Correctly identifies the campaign and ROAS with supporting evidence.",
+  "facts": 1.0,
+  "time": "2026-12-29T22:03:37"
+ },
+ "classic|multi-1": {
+  "correctness": 0,
+  "relevance": 1,
+  "hallucinations": [],
+  "comment": "Fails to answer the question despite available reference data.",
+  "facts": 0.0,
+  "time": "2026-12-29T21:57:33"
+ },
+ "agentic|multi-2": {
+  "correctness": 4,
+  "relevance": 5,
+  "hallucinations": [
+   "Highest volume average cost per purchase is $8.59"
+  ],
+  "comment": "Correct for 3 strategies, but Highest volume value ($8.59) contradicts reference ($9.64).",
+  "facts": 0.75,
+  "time": "2026-12-29T22:04:00"
+ },
+ "classic|multi-2": {
+  "correctness": 0,
+  "relevance": 1,
+  "hallucinations": [],
+  "comment": "Fails to answer the question despite the reference providing the specific data.",
+  "facts": 0.0,
+  "time": "2026-12-29T21:57:46"
+ },
+ "agentic|multi-3": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Correctly identifies the latest version and release date supported by the provided evidence.",
+  "facts": 1.0,
+  "time": "2026-12-29T22:04:59"
+ },
+ "classic|multi-3": {
+  "correctness": 0,
+  "relevance": 1,
+  "hallucinations": [],
+  "comment": "Fails to answer the question despite the information being available in the context.",
+  "facts": 0.0,
+  "time": "2026-12-29T21:57:59"
+ },
+ "agentic|multi-4": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Correctly identifies the ad set and provides accurate recommendations based on the reference.",
+  "facts": 1.0,
+  "time": "2026-12-29T22:05:39"
+ },
+ "classic|multi-4": {
+  "correctness": 0,
+  "relevance": 1,
+  "hallucinations": [],
+  "comment": "Fails to identify the ad set despite it being in the reference; only gives general advice.",
+  "facts": 0.6,
+  "time": "2026-12-29T21:58:12"
+ },
+ "classic|multi-5": {
+  "correctness": 0,
+  "relevance": 1,
+  "hallucinations": [],
+  "comment": "Failed to answer the question despite having the necessary data in the reference.",
+  "facts": 0.0,
+  "time": "2026-12-29T21:58:27"
+ },
+ "agentic|multi-5": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Correctly identifies the CPC and compares it to the provided industry benchmark.",
+  "facts": 1.0,
+  "time": "2026-12-29T22:06:09"
+ },
+ "agentic|multi-6": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Accurate figures and correct Meta advice regarding learning phase and budget stability.",
+  "facts": 1.0,
+  "time": "2026-12-29T22:07:02"
+ },
+ "classic|multi-6": {
+  "correctness": 1,
+  "relevance": 2,
+  "hallucinations": [],
+  "comment": "Failed to answer the main question about costs; only provided partial Meta advice.",
+  "facts": 0.25,
+  "time": "2026-12-29T21:58:42"
+ }
+}

@@ -1,0 +1,69 @@
+{
+ "agentic_docs|docs-3": {
+  "system": "agentic_docs",
+  "question_id": "docs-3",
+  "time": "2026-12-29T22:00:17",
+  "model": "openai/gpt-oss-120b",
+  "status": "insufficient",
+  "answer": "I don't have enough information in my documents to answer this question.",
+  "sources": [],
+  "warnings": [],
+  "architecture": "single",
+  "metrics": {
+   "latency_s": 2.16,
+   "quota_wait_s": 4.0,
+   "llm_calls": 1,
+   "tool_calls": 0,
+   "input_tokens": 494,
+   "output_tokens": 222
+  },
+  "trace": [
+   {
+    "step": 1,
+    "at_s": 0.7,
+    "kind": "guardrail",
+    "actor": "input",
+    "name": "question accepted",
+    "output": "injection score 0.000"
+   },
+   {
+    "step": 2,
+    "at_s": 1.01,
+    "kind": "wait",
+    "actor": "agent",
+    "name": "tokens per minute limit",
+    "output": "waited 2 s"
+   },
+   {
+    "step": 3,
+    "at_s": 3.67,
+    "kind": "wait",
+    "actor": "agent",
+    "name": "tokens per minute limit",
+    "output": "waited 1 s"
+   },
+   {
+    "step": 4,
+    "at_s": 6.15,
+    "kind": "llm",
+    "actor": "agent",
+    "name": "openai/gpt-oss-120b",
+    "output": "I don't have enough information in my documents to answer this question.",
+    "tool_calls": [],
+    "input_tokens": 494,
+    "output_tokens": 222,
+    "duration_s": 0.98
+   },
+   {
+    "step": 5,
+    "at_s": 6.15,
+    "kind": "guardrail",
+    "actor": "output",
+    "name": "final checks",
+    "output": "no problem found"
+   }
+  ],
+  "evidence": [],
+  "reason": "The agent answered 'not enough information' without any search. Fixed in agentic/graph.py (after_agent), then this question was run again."
+ }
+}
