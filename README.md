@@ -59,7 +59,7 @@ flowchart LR
 Requires Python 3.13 and a free [Groq API key](https://console.groq.com/keys).
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/BennjimaTakwa/Agentic-IA.git
 cd <repo-folder>
 python -m venv .venv
 .venv\Scripts\activate            # Windows   (macOS / Linux: source .venv/bin/activate)
