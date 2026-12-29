@@ -7,7 +7,7 @@ from functools import lru_cache
 
 import groq
 from dotenv import load_dotenv
-from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langchain_groq import ChatGroq
 
 from agentic.config import (
@@ -17,6 +17,10 @@ from agentic.context import TurnContext
 from src.config import PROJECT_ROOT
 
 MAX_ATTEMPTS = 4
+# Added to the messages after an invalid reply: sending the same request again usually gives the same error
+NO_TOOL_LEFT = "No tool can be called any more. Write your answer now, as plain text, with the results above. Say what is missing."
+INVALID_CALL = "Your last reply was not valid. Call a tool with its exact name and arguments, or write your answer as plain text."
+INVALID_JSON = "Your last reply was not valid. Reply with one valid JSON object and nothing else."
 
 
 class QuotaExceeded(RuntimeError):
@@ -90,6 +94,8 @@ def call_llm(
             ctx.trace.add("error", actor, "invalid LLM output, retried", output=str(error)[:300])
             if attempt >= 3:
                 raise
+            hint = INVALID_JSON if json_mode else INVALID_CALL if tools else NO_TOOL_LEFT
+            messages = [*messages, HumanMessage(hint)]
         except (groq.APIConnectionError, groq.InternalServerError) as error:  # includes timeouts
             ctx.trace.add("error", actor, "API error, retried", output=str(error)[:300])
             if attempt >= 3:

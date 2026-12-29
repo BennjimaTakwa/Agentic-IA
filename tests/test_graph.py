@@ -2,9 +2,14 @@
 
 import json
 
+import groq
+import httpx
 import pytest
+from langchain_core.messages import AIMessage, HumanMessage
 
+from agentic import llm
 from agentic.config import MAX_AGENT_STEPS, OUT_OF_SCOPE
+from agentic.context import TurnContext
 from agentic.graph import Assistant
 from agentic.llm import QuotaExceeded
 from agentic.specialists import remove_invented_period
@@ -160,3 +165,29 @@ def test_auditor_agent(scripted):
 def test_audit_combined_with_another_source_is_written_by_the_agent(scripted):
     scripted(agent=[call(("audit_campaigns", "all"), ("search_web", "cpc")), "Audit [S1] and market [W1]"], auditor_agent=["Alerts [S1]"], reviewer=[ACCEPT])
     assert Assistant().ask("Audit and compare with the market")["answer"] == "Audit [S1] and market [W1]"
+
+
+@pytest.mark.parametrize("options, hint", [({}, "No tool can be called"), ({"tools": [{}]}, "exact name"), ({"json_mode": True}, "JSON object")])
+def test_the_model_is_told_what_was_wrong_after_an_invalid_reply(monkeypatch, options, hint):
+    received = []
+
+    class FakeModel:
+        def bind_tools(self, tools):
+            return self
+
+        def bind(self, **_):
+            return self
+
+        def invoke(self, messages):
+            received.append(messages)
+            if len(received) == 1:
+                response = httpx.Response(400, request=httpx.Request("POST", "https://example.com"))
+                raise groq.BadRequestError("Tool choice is none, but model called a tool", response=response, body=None)
+            return AIMessage("The report.")
+
+    monkeypatch.setattr(llm, "get_chat_model", lambda model: FakeModel())
+    ctx = TurnContext(model="test")
+    question = [HumanMessage("question")]
+    assert llm.call_llm(ctx, "web_agent", question, **options).content == "The report."
+    assert received[0] == question and hint in received[1][-1].content
+    assert len(question) == 1  # the conversation itself is not changed
