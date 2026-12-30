@@ -99,7 +99,7 @@
   "correctness": 5,
   "relevance": 5,
   "hallucinations": [],
-  "comment": "Correctly identifies the campaign and ROAS with supporting evidence.",
+  "comment": "Correct campaign and ROAS. Specific dates are not in evidence but do not contradict reference.",
   "facts": 1.0,
   "time": "2026-12-29T22:03:37"
  },
@@ -107,7 +107,7 @@
   "correctness": 0,
   "relevance": 1,
   "hallucinations": [],
-  "comment": "Fails to answer the question despite available reference data.",
+  "comment": "Incorrectly claims lack of information despite available data.",
   "facts": 0.0,
   "time": "2026-12-29T21:57:33"
  },
@@ -125,7 +125,7 @@
   "correctness": 0,
   "relevance": 1,
   "hallucinations": [],
-  "comment": "Fails to answer the question despite the reference providing the specific data.",
+  "comment": "Admits lack of information, which is honest but unhelpful as the data is available.",
   "facts": 0.0,
   "time": "2026-12-29T21:57:46"
  },
@@ -133,7 +133,7 @@
   "correctness": 5,
   "relevance": 5,
   "hallucinations": [],
-  "comment": "Correctly identifies the latest version and release date supported by the provided evidence.",
+  "comment": "Correct version and date supported by the provided evidence.",
   "facts": 1.0,
   "time": "2026-12-29T22:04:59"
  },
@@ -141,15 +141,18 @@
   "correctness": 0,
   "relevance": 1,
   "hallucinations": [],
-  "comment": "Fails to answer the question despite the information being available in the context.",
+  "comment": "Admits lack of information; evidence provided is irrelevant to the question.",
   "facts": 0.0,
   "time": "2026-12-29T21:57:59"
  },
  "agentic|multi-4": {
-  "correctness": 5,
+  "correctness": 3,
   "relevance": 5,
-  "hallucinations": [],
-  "comment": "Correctly identifies the ad set and provides accurate recommendations based on the reference.",
+  "hallucinations": [
+   "simplifying the targeting to reduce fragmentation",
+   "improving the creative to boost click-through and conversion rates"
+  ],
+  "comment": "Correct ad set. Recommendations include unsupported claims (creative, targeting) and miss 'combine ad sets'.",
   "facts": 1.0,
   "time": "2026-12-29T22:05:39"
  },
@@ -157,7 +160,7 @@
   "correctness": 0,
   "relevance": 1,
   "hallucinations": [],
-  "comment": "Fails to identify the ad set despite it being in the reference; only gives general advice.",
+  "comment": "Failed to identify the ad set despite it being answerable from the context/reference.",
   "facts": 0.6,
   "time": "2026-12-29T21:58:12"
  },
@@ -165,7 +168,7 @@
   "correctness": 0,
   "relevance": 1,
   "hallucinations": [],
-  "comment": "Failed to answer the question despite having the necessary data in the reference.",
+  "comment": "Refuses to answer despite available data in reference; completely unhelpful.",
   "facts": 0.0,
   "time": "2026-12-29T21:58:27"
  },
@@ -173,24 +176,79 @@
   "correctness": 5,
   "relevance": 5,
   "hallucinations": [],
-  "comment": "Correctly identifies the CPC and compares it to the provided industry benchmark.",
+  "comment": "Correctly compares CPC to benchmark and answers the question accurately.",
   "facts": 1.0,
   "time": "2026-12-29T22:06:09"
  },
  "agentic|multi-6": {
-  "correctness": 5,
+  "correctness": 4,
   "relevance": 5,
-  "hallucinations": [],
-  "comment": "Accurate figures and correct Meta advice regarding learning phase and budget stability.",
+  "hallucinations": [
+   "Meta advises ensuring the daily budget is at least 5x the estimated cost per result",
+   "Meta suggests monitoring the cost-per-purchase trend for at least 3 days after any budget adjustment"
+  ],
+  "comment": "Correct data and market average, but Meta advice contains specific unsupported details.",
   "facts": 1.0,
   "time": "2026-12-29T22:07:02"
  },
  "classic|multi-6": {
-  "correctness": 1,
-  "relevance": 2,
+  "correctness": 0,
+  "relevance": 1,
   "hallucinations": [],
-  "comment": "Failed to answer the main question about costs; only provided partial Meta advice.",
+  "comment": "Fails to answer the main question about costs, claiming data is missing despite it being available.",
   "facts": 0.25,
   "time": "2026-12-29T21:58:42"
+ },
+ "multi|multi-1": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Correct campaign and ROAS. Evidence supports the comparison with other campaigns.",
+  "facts": 1.0,
+  "time": "2026-12-29T22:10:09"
+ },
+ "multi|multi-2": {
+  "correctness": 4,
+  "relevance": 5,
+  "hallucinations": [
+   "Highest volume average cost per purchase is $8.59"
+  ],
+  "comment": "Correct for 3 strategies, but Highest volume value ($8.59) contradicts reference ($9.64).",
+  "facts": 0.75,
+  "time": "2026-12-29T22:10:35"
+ },
+ "multi|multi-3": {
+  "correctness": 5,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Correct version and date supported by the provided evidence.",
+  "facts": 1.0,
+  "time": "2026-12-29T22:14:46"
+ },
+ "multi|multi-4": {
+  "correctness": 4,
+  "relevance": 5,
+  "hallucinations": [],
+  "comment": "Correct ad set and count. Missed 'combine ad sets' and 'expand audience' from reference recommendations.",
+  "facts": 0.8,
+  "time": "2026-12-30T15:16:19"
+ },
+ "multi|multi-5": {
+  "correctness": 0,
+  "relevance": 1,
+  "hallucinations": [],
+  "comment": "Correctly identifies missing benchmark but fails to answer the question as requested.",
+  "facts": 0.5,
+  "time": "2026-12-30T15:21:26"
+ },
+ "multi|multi-6": {
+  "correctness": 3,
+  "relevance": 5,
+  "hallucinations": [
+   "Meta’s overall average cost per purchase across all industries is about $38.19"
+  ],
+  "comment": "Correct campaign data, but uses a 2027 benchmark and mislabels it as current/overall average.",
+  "facts": 1.0,
+  "time": "2026-12-30T15:23:27"
  }
 }
