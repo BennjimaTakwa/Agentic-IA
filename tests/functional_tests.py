@@ -98,7 +98,7 @@ def write_report(results: dict) -> None:
         r = results[name]
         last = r["turns"][-1]
         lines.append(f"| {r['title']} | {', '.join(sorted(tools(last))) or 'none'} | {', '.join(s['id'] for s in last['sources']) or 'none'} | "
-                     f"{last['metrics']['llm_calls']} | {'✅ passed' if r['passed'] else '❌ failed'} |")
+                     f"{last['metrics']['llm_calls']} | {'passed' if r['passed'] else 'failed'} |")
     for name in done:
         r = results[name]
         lines += ["", f"## {r['title']}", ""]
@@ -107,7 +107,7 @@ def write_report(results: dict) -> None:
             for e in turn["trace"]:
                 calls = "; ".join(f"{c['name']}" for c in e.get("tool_calls", []))
                 detail = " ".join(str(e.get("input") or calls or e.get("output", "")).split())[:220]
-                mark = "" if e.get("ok", True) else " ❌"
+                mark = "" if e.get("ok", True) else " (failed)"
                 lines.append(f"{e['step']}. {e['kind']} · {e['actor']} · {e['name']}{mark}: `{detail.replace('`', '')}`")
             lines.append("")
     MD_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")

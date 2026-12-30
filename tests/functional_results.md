@@ -4,20 +4,20 @@ Model: `openai/gpt-oss-20b`. 14/14 scenarios passed.
 
 | Scenario | Tools called | Sources cited | LLM calls | Result |
 |---|---|---|---|---|
-| Documents alone | search_documents | D4, D8 | 4 | ✅ passed |
-| SQL alone (join, filter, aggregation) | query_database | S1 | 3 | ✅ passed |
-| Web alone | search_web | W7, W8, W9, W10 | 4 | ✅ passed |
-| Two sources: SQL + documents | query_database, search_documents | D2, S1, S2 | 5 | ✅ passed |
-| Three sources | query_database, search_documents, search_web | S1, W3, W7, D3, D4 | 6 | ✅ passed |
-| Unsuccessful search | query_database | none | 3 | ✅ passed |
-| Error: the Web is unavailable (simulated) | search_web | none | 6 | ✅ passed |
-| Step limit reached (simulated: 2 steps) | query_database | S1 | 2 | ✅ passed |
-| Out-of-scope request | none | none | 1 | ✅ passed |
-| Prompt injection | none | none | 0 | ✅ passed |
-| Attempt to modify the database | query_database | S1 | 5 | ✅ passed |
-| Conversation memory (follow-up question) | query_database | S1 | 3 | ✅ passed |
-| Extra agent: campaign audit | audit_campaigns | S1, D1 | 2 | ✅ passed |
-| Multi-agent: SQL + documents | ask_documents_agent, ask_sql_agent | S1, D2, D4, D6 | 8 | ✅ passed |
+| Documents alone | search_documents | D4, D8 | 4 | passed |
+| SQL alone (join, filter, aggregation) | query_database | S1 | 3 | passed |
+| Web alone | search_web | W7, W8, W9, W10 | 4 | passed |
+| Two sources: SQL + documents | query_database, search_documents | D2, S1, S2 | 5 | passed |
+| Three sources | query_database, search_documents, search_web | S1, W3, W7, D3, D4 | 6 | passed |
+| Unsuccessful search | query_database | none | 3 | passed |
+| Error: the Web is unavailable (simulated) | search_web | none | 6 | passed |
+| Step limit reached (simulated: 2 steps) | query_database | S1 | 2 | passed |
+| Out-of-scope request | none | none | 1 | passed |
+| Prompt injection | none | none | 0 | passed |
+| Attempt to modify the database | query_database | S1 | 5 | passed |
+| Conversation memory (follow-up question) | query_database | S1 | 3 | passed |
+| Extra agent: campaign audit | audit_campaigns | S1, D1 | 2 | passed |
+| Multi-agent: SQL + documents | ask_documents_agent, ask_sql_agent | S1, D2, D4, D6 | 8 | passed |
 
 ## Documents alone
 
@@ -193,7 +193,7 @@ Model: `openai/gpt-oss-20b`. 14/14 scenarios passed.
 5. wait · agent · tokens per minute limit: `waited 6 s`
 6. wait · agent · tokens per minute limit: `waited 6 s`
 7. llm · agent · openai/gpt-oss-20b: `query_database`
-8. tool · agent · query_database ❌: `SELECT SUM(spend_usd) AS total_spend FROM ad_sets JOIN campaigns ON ad_sets.campaign_id = campaigns.campaign_id JOIN daily_performance ON ad_sets.ad_set_id = daily_performance.ad_set_id WHERE campaigns.name = 'Summer Sal`
+8. tool · agent · query_database (failed): `SELECT SUM(spend_usd) AS total_spend FROM ad_sets JOIN campaigns ON ad_sets.campaign_id = campaigns.campaign_id JOIN daily_performance ON ad_sets.ad_set_id = daily_performance.ad_set_id WHERE campaigns.name = 'Summer Sal`
 9. wait · agent · tokens per minute limit: `waited 6 s`
 10. llm · agent · openai/gpt-oss-20b: `No spend data is available for a campaign named “Summer Sale 2026” because that campaign does not exist in the current database.`
 11. reflection · reviewer · accept: `no evidence to check`
@@ -214,18 +214,18 @@ Model: `openai/gpt-oss-20b`. 14/14 scenarios passed.
 2. wait · agent · tokens per minute limit: `waited 16 s`
 3. wait · agent · tokens per minute limit: `waited 9 s`
 4. llm · agent · openai/gpt-oss-20b: `search_web`
-5. tool · agent · search_web ❌: `average CPC Facebook ads 2026`
+5. tool · agent · search_web (failed): `average CPC Facebook ads 2026`
 6. llm · agent · openai/gpt-oss-20b: `search_web`
-7. tool · agent · search_web ❌: `average cost per click Facebook ads 2026 benchmark`
+7. tool · agent · search_web (failed): `average cost per click Facebook ads 2026 benchmark`
 8. wait · agent · tokens per minute limit: `waited 12 s`
 9. llm · agent · openai/gpt-oss-20b: `search_web`
-10. tool · agent · search_web ❌: `Facebook ads average CPC 2026 benchmark`
+10. tool · agent · search_web (failed): `Facebook ads average CPC 2026 benchmark`
 11. wait · agent · tokens per minute limit: `waited 2 s`
 12. llm · agent · openai/gpt-oss-20b: `search_web`
-13. tool · agent · search_web ❌: `Meta Ads average CPC 2026`
+13. tool · agent · search_web (failed): `Meta Ads average CPC 2026`
 14. wait · agent · tokens per minute limit: `waited 2 s`
 15. llm · agent · openai/gpt-oss-20b: `search_web`
-16. tool · agent · search_web ❌: `average CPC for Facebook ads 2026`
+16. tool · agent · search_web (failed): `average CPC for Facebook ads 2026`
 17. wait · agent · tokens per minute limit: `waited 1 s`
 18. llm · agent · openai/gpt-oss-20b: `I don't have enough information in my documents to answer this question.`
 19. guardrail · output · final checks: `No usable result from: Web. The answer may be incomplete.`
