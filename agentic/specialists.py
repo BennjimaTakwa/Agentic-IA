@@ -16,6 +16,7 @@ from agentic.llm import call_llm, clean_text
 from agentic.prompts import specialist_prompt
 from agentic.tools import TOOLS
 
+WHOLE_PERIOD_NOTE = "Note: the user gave no period, so these figures cover the whole period of the data, not the last days or months.\n\n"
 LAST_STEP = "Step limit reached. Write your report now with what you found, without calling a tool, and say what is missing."
 
 
@@ -88,6 +89,9 @@ def specialist_executor(source: str) -> Executor:
             ctx.trace.add("guardrail", "orchestrator", "invented period removed", output=f"{task} -> {checked}")
         start = {"messages": [SystemMessage(specialist_prompt(source)), HumanMessage(f"Task: {checked}")], "steps": 0}
         report = clean_text(str(build_specialist(source).invoke(start, context=ctx)["messages"][-1].content))
-        return report or "The specialist returned an empty report.", bool(report)
+        if not report:
+            return "The specialist returned an empty report.", False
+        # Without this note, the orchestrator repeats its invented period next to a figure of the whole period
+        return (WHOLE_PERIOD_NOTE + report if checked != task else report), True
 
     return delegate

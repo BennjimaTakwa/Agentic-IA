@@ -228,3 +228,25 @@ def test_the_model_is_told_what_was_wrong_after_an_invalid_reply(monkeypatch, op
     assert llm.call_llm(ctx, "web_agent", question, **options).content == "The report."
     assert received[0] == question and hint in received[1][-1].content
     assert len(question) == 1  # the conversation itself is not changed
+
+
+def test_the_orchestrator_is_told_that_its_invented_period_was_removed(scripted):
+    llm = scripted(orchestrator=[call(("ask_sql_agent", "Cost per click for the last 30 days")), "The CPC is $0.57 [S1]"], reviewer=[ACCEPT],
+                   sql_agent=[call(("query_database", SQL)), "CPC: $0.57 [S1]"])
+    Assistant("multi").ask("What is our cost per click?")
+    assert "cover the whole period" in [m for a, m, _ in llm.received if a == "orchestrator"][1][-1].content
+
+
+def test_a_cut_reply_is_visible_in_the_trace(monkeypatch):
+    class FakeModel:
+        def bind(self, **options):
+            assert options == {"max_tokens": 3500}
+            return self
+
+        def invoke(self, messages):
+            return AIMessage("The report is", response_metadata={"finish_reason": "length"})
+
+    monkeypatch.setattr(llm, "get_chat_model", lambda model: FakeModel())
+    ctx = TurnContext(model="test")
+    llm.call_llm(ctx, "auditor_agent", [HumanMessage("question")], max_tokens=3500)
+    assert [e["name"] for e in ctx.trace.events if e["kind"] == "error"] == ["reply cut"]

@@ -72,7 +72,8 @@ def tool_names(tools: list[dict]) -> str:
 
 
 def call_llm(
-    ctx: TurnContext, actor: str, messages: list[BaseMessage], tools: list | None = None, json_mode: bool = False
+    ctx: TurnContext, actor: str, messages: list[BaseMessage], tools: list | None = None, json_mode: bool = False,
+    max_tokens: int = MAX_OUTPUT_TOKENS,
 ) -> AIMessage:
     """Call the LLM once and record the call in the trace. Waits and retries when the API asks for it."""
     model = ctx.model
@@ -80,6 +81,8 @@ def call_llm(
         runnable = get_chat_model(model)
         if tools:
             runnable = runnable.bind_tools(tools)
+        if max_tokens != MAX_OUTPUT_TOKENS:
+            runnable = runnable.bind(max_tokens=max_tokens)
         if json_mode:
             runnable = runnable.bind(response_format={"type": "json_object"})
         start = time.perf_counter()
@@ -108,6 +111,8 @@ def call_llm(
             ctx.trace.wait(2 * attempt)
         else:
             usage = reply.usage_metadata or {}
+            if reply.response_metadata.get("finish_reason") == "length":
+                ctx.trace.add("error", actor, "reply cut", output=f"limit of {max_tokens} output tokens reached")
             ctx.trace.add(
                 "llm", actor, model,
                 output=clean_text(str(reply.content))[:1500],

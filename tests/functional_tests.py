@@ -86,7 +86,7 @@ SCENARIOS = {
                lambda r: has(r, "2.83"), None),
     "auditor": ("Extra agent: campaign audit", "single", ["Audit my active campaigns: what should I fix first?"], lambda r: tools(r) == {AUDIT} and {"sql", "document"} <= kinds(r) and has(r, "Lookalike buyers", "2.04", "Lookalike gifts", "80", "4.42") and "above 4" not in r["answer"], None),
     "multi_agent": ("Multi-agent: SQL + documents", "multi", ["Which bid strategy gave us the lowest cost per purchase, and how does Meta define this strategy?"],
-                    lambda r: tools(r) == {"ask_sql_agent", "ask_documents_agent"} and has(r, "bid cap", "9.17"), None),
+                    lambda r: tools(r) == {"ask_sql_agent", "ask_documents_agent"} and has(r, "bid cap", "9.17") and "last 30 days" not in r["answer"], None),
 }
 
 

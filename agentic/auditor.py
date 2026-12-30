@@ -15,6 +15,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
+from agentic.config import AUDIT_OUTPUT_TOKENS
 from agentic.context import TurnContext
 from agentic.database import format_rows, run_query
 from agentic.llm import call_llm, clean_text
@@ -129,7 +130,7 @@ def report(state: AuditState, runtime: Runtime[TurnContext]) -> dict:
     strengths = "\n".join(f"- {text}" for text in state["strengths"]) or "- none"
     prompt = (f"Request: {state['focus']}\n\nMetrics of the last 7 days {state['metrics_text']}\n\n"
               f"Alerts:\n{alerts}\n\nWorks well:\n{strengths}\n\nMeta's recommendations:\n{state['guidance'] or 'none needed'}")
-    reply = call_llm(runtime.context, "auditor_agent", [SystemMessage(AUDIT_PROMPT), HumanMessage(prompt)])
+    reply = call_llm(runtime.context, "auditor_agent", [SystemMessage(AUDIT_PROMPT), HumanMessage(prompt)], max_tokens=AUDIT_OUTPUT_TOKENS)
     text = clean_text(str(reply.content))
     if missing := missing_alerts(text, state["alerts"]):
         runtime.context.trace.add("guardrail", "auditor_agent", "missing alerts added", output="\n".join(missing))
