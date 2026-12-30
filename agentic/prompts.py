@@ -36,7 +36,8 @@ def sql_guide() -> str:
 SQL rules: SELECT only. Join through the foreign keys. Ratios use sums, never averages of daily ratios: \
 cost per conversion = SUM(spend_usd)/SUM(conversions), ROAS = SUM(revenue_usd)/SUM(spend_usd), \
 CTR = 100.0*SUM(clicks)/SUM(impressions), CPC = SUM(spend_usd)/SUM(clicks), CPM = 1000*SUM(spend_usd)/SUM(impressions). \
-Protect divisions with NULLIF. For ROAS keep objective='Sales'. Select the columns that explain the result (names, totals)."""
+Protect divisions with NULLIF. Purchases are the conversions of Sales campaigns only (those of Leads campaigns are leads): \
+for ROAS, purchases and cost per purchase always keep objective='Sales'. Select the columns that explain the result (names, totals)."""
 
 
 def single_agent_prompt(sources: tuple[str, ...], auditor: bool) -> str:
@@ -68,7 +69,8 @@ Your specialists:
 Split the question into tasks and delegate each one to the right specialist, only those that are needed. \
 Call them in the same step when the tasks are independent. A specialist does not see the conversation: \
 write self-contained tasks (names, metric, period). \
-Never add a condition that the question does not contain: without a period in the question, ask for the whole period. Then combine their reports, keeping their source ids.
+Never add a condition that the question does not contain: without a period in the question, ask for the whole period; \
+without a status, ask for all the campaigns. Then combine their reports, keeping their source ids.
 {ANSWER_RULES}"""
 
 
