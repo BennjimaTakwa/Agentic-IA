@@ -7,7 +7,7 @@ import json
 import re
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 
 from agentic.config import LOG_DIR, MAIN_MODEL
@@ -23,18 +23,29 @@ class EvidenceBook:
         self._sources: dict[str, dict] = {}
         self._ids_by_key: dict[str, str] = {}
         self._lock = threading.Lock()  # tools can run in parallel
+        self._shown: set[str] = set()  # sources that the current agent has already read in full
+
+    def for_new_reader(self) -> "EvidenceBook":
+        """Same sources and same numbering, for an agent that has read nothing yet."""
+        book = EvidenceBook()
+        book._sources, book._ids_by_key, book._lock = self._sources, self._ids_by_key, self._lock
+        return book
 
     def add(self, kind: str, key: str, title: str, text: str, url: str = "", detail: str = "") -> tuple[str, bool]:
-        """Store a source. Returns its id and whether it is new (the same chunk can be found twice)."""
+        """Store a source. Returns its id and whether it is new for this agent (the same chunk can be found twice)."""
         with self._lock:
             if key in self._ids_by_key:
-                return self._ids_by_key[key], False
+                source_id = self._ids_by_key[key]
+                is_new = source_id not in self._shown
+                self._shown.add(source_id)
+                return source_id, is_new
             prefix = PREFIXES[kind]
             source_id = f"{prefix}{sum(i.startswith(prefix) for i in self._sources) + 1}"
             self._sources[source_id] = {
                 "id": source_id, "kind": kind, "title": title, "text": text, "url": url, "detail": detail,
             }
             self._ids_by_key[key] = source_id
+            self._shown.add(source_id)
             return source_id, True
 
     def all(self) -> list[dict]:
@@ -99,6 +110,10 @@ class TurnContext:
     user_messages: list[str] = field(default_factory=list)  # last questions of the user, to check the delegated tasks
     evidence: EvidenceBook = field(default_factory=EvidenceBook)
     trace: Trace = field(default_factory=Trace)
+
+    def for_sub_agent(self) -> "TurnContext":
+        """The context of a specialist: it shares everything, but it has not read the sources found by the others."""
+        return replace(self, evidence=self.evidence.for_new_reader())
 
 
 def save_trace(question: str, result: dict) -> None:

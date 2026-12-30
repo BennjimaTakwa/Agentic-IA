@@ -150,5 +150,5 @@ def build_auditor():
 
 def audit_campaigns(ctx: TurnContext, focus: str) -> tuple[str, bool]:
     """Executor used by the single agent (as a tool) and by the orchestrator (as a specialist)."""
-    text = build_auditor().invoke({"focus": focus}, context=ctx)["report"]
+    text = build_auditor().invoke({"focus": focus}, context=ctx.for_sub_agent())["report"]
     return text, bool(text)

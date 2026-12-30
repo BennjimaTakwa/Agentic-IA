@@ -88,7 +88,7 @@ def specialist_executor(source: str) -> Executor:
         if checked != task:
             ctx.trace.add("guardrail", "orchestrator", "invented period removed", output=f"{task} -> {checked}")
         start = {"messages": [SystemMessage(specialist_prompt(source)), HumanMessage(f"Task: {checked}")], "steps": 0}
-        report = clean_text(str(build_specialist(source).invoke(start, context=ctx)["messages"][-1].content))
+        report = clean_text(str(build_specialist(source).invoke(start, context=ctx.for_sub_agent())["messages"][-1].content))
         if not report:
             return "The specialist returned an empty report.", False
         # Without this note, the orchestrator repeats its invented period next to a figure of the whole period

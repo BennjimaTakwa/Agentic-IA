@@ -179,6 +179,18 @@ def test_a_specialist_that_cannot_write_its_report_sends_its_results(scripted):
     assert "raw results" in second_step[-1].content and "The average CPC is $0.70." in second_step[-1].content
 
 
+def test_a_specialist_called_again_reads_the_sources_in_full(scripted):
+    """The second specialist starts from zero: "already shown above" would hide the source from it."""
+    search = call(("search_web", "cpc"))
+    scripted(orchestrator=[call(("ask_web_agent", "CPC of Facebook ads")), call(("ask_web_agent", "CPC of Facebook ads, again")), "The CPC is $0.70 [W1]"],
+             web_agent=[search, "nothing", search, search, "CPC: $0.70 [W1]"], reviewer=[ACCEPT])
+    result = Assistant("multi").ask("What is the average CPC?")
+    first_run, second_run, repeated = [e["output"] for e in result["trace"] if e["name"] == "search_web"]
+    assert "The average CPC is $0.70." in first_run and "The average CPC is $0.70." in second_run
+    assert "already shown above" in repeated  # inside the same specialist, the text is not sent twice
+    assert len(result["evidence"]) == 1
+
+
 def test_an_alert_that_the_audit_forgets_is_added(scripted):
     scripted(agent=[call(("audit_campaigns", "all active campaigns"))], auditor_agent=[FULL_AUDIT.replace(", Leads \u2014 Interests decor", "")])
     result = Assistant().ask("Audit my campaigns")

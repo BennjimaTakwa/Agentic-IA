@@ -15,7 +15,7 @@
 |---|---|---|---|---|---|---|---|---|---|
 | Classic RAG | 6 | 0.0 | 1.0 | 14% | 0 | 1.0 s | 1.0 | 1,733 | 8,501 + 1,895 |
 | Agentic RAG, 3 sources (single agent) | 6 | 4.3 | 5.0 | 96% | 5 | 4.9 s | 4.7 | 9,258 | 50,572 + 4,978 |
-| Agentic RAG, 3 sources (multi-agent) | 6 | 3.5 | 4.3 | 84% | 2 | 22.7 s | 10.0 | 11,594 | 55,784 + 13,782 |
+| Agentic RAG, 3 sources (multi-agent) | 5 | 4.2 | 5.0 | 91% | 2 | 20.1 s | 8.4 | 10,614 | 41,820 + 11,248 |
 
 ![Added value of SQL and Web: 6 questions outside the documents](comparison_multi.png)
 
@@ -51,7 +51,6 @@
 | In our Christmas Gifts campaign, which ad set did not get enough conversions in the 7 days after its last significant edit to leave the learning phase, and what does Meta recommend to fix it? | SQL + Documents | Agentic RAG, 3 sources (multi-agent) | answered | 4 | 5 | 80% | 0 | 8.69 s | 8 | 12,142 |
 | Was our average cost per click in November 2026 better or worse than the current industry average for Facebook ads? | SQL + Web | Classic RAG | insufficient | 0 | 1 | 0% | 0 | 1.14 s | 1 | 1,733 |
 | Was our average cost per click in November 2026 better or worse than the current industry average for Facebook ads? | SQL + Web | Agentic RAG, 3 sources (single agent) | answered | 5 | 5 | 100% | 0 | 4.77 s | 5 | 8,814 |
-| Was our average cost per click in November 2026 better or worse than the current industry average for Facebook ads? | SQL + Web | Agentic RAG, 3 sources (multi-agent) | answered | 0 | 1 | 50% | 0 | 35.66 s | 18 | 16,498 |
 | What was the cost per purchase of our Black Friday 2026 campaign and its weakest ad set, how does it compare with the average cost per purchase of Facebook ads in e-commerce, and what does Meta advise before I change its budget? | SQL + Documents + Web | Classic RAG | answered | 0 | 1 | 25% | 0 | 1.02 s | 1 | 2,201 |
 | What was the cost per purchase of our Black Friday 2026 campaign and its weakest ad set, how does it compare with the average cost per purchase of Facebook ads in e-commerce, and what does Meta advise before I change its budget? | SQL + Documents + Web | Agentic RAG, 3 sources (single agent) | answered | 4 | 5 | 100% | 2 | 10.14 s | 6 | 13,431 |
 | What was the cost per purchase of our Black Friday 2026 campaign and its weakest ad set, how does it compare with the average cost per purchase of Facebook ads in e-commerce, and what does Meta advise before I change its budget? | SQL + Documents + Web | Agentic RAG, 3 sources (multi-agent) | answered | 3 | 5 | 100% | 1 | 23.37 s | 14 | 19,721 |

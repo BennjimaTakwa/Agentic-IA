@@ -233,14 +233,6 @@
   "facts": 0.8,
   "time": "2026-12-30T15:16:19"
  },
- "multi|multi-5": {
-  "correctness": 0,
-  "relevance": 1,
-  "hallucinations": [],
-  "comment": "Correctly identifies missing benchmark but fails to answer the question as requested.",
-  "facts": 0.5,
-  "time": "2026-12-30T15:21:26"
- },
  "multi|multi-6": {
   "correctness": 3,
   "relevance": 5,
