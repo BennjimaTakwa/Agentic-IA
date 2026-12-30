@@ -114,22 +114,22 @@ Mean per question, one run per question. Quality is graded out of 5 by an LLM ju
 | Classic RAG | 0.0 | 14% | 1.0 s | 1.0 | 1,733 |
 | Agentic RAG, 3 sources (single agent) | 4.3 | 96% | 4.9 s | 4.7 | 9,258 |
 
-**Single agent or multi-agent: the 5 questions measured correctly for both**
+**Single agent or multi-agent: the same 6 questions**
 
 | Architecture | Correctness | Expected facts | Time without the Web search itself | LLM calls | Tokens |
 |---|---|---|---|---|---|
-| Single agent | 4.2 | 95% | 3.2 s | 4.6 | 9,347 |
-| Multi-agent | 4.2 | 91% | 9.7 s | 8.4 | 10,614 |
+| Single agent | 4.3 | 96% | 3.2 s | 4.7 | 9,258 |
+| Multi-agent | 3.5 | 84% | 11.8 s | 10.2 | 12,076 |
 
 ![Added value of SQL and the Web](benchmark/results/comparison_multi.png)
 
 - On the documents alone, the agent brings no gain: it costs 2.6 times more tokens and takes 4 times longer for slightly less complete answers.
 - The gain comes from the new sources: the classic RAG cannot answer these questions, and says so for 4 of the 6.
-- The multi-agent architecture gives the same quality with 1.8 times more LLM calls, so the single agent is the default.
+- The multi-agent architecture makes 2.2 times more LLM calls and fails on one question (cost per click against the market): a specialist found a market figure but did not report it. On the 5 others, both get 4.2 out of 5. The single agent is therefore the default.
 - The LLM judge is not stable: it graded the same answers twice, and gave 4.8 then 4.3 to the single agent. Use the grades as an indication.
 
-Runs that were stopped or invalid are kept in [discarded_runs.json](benchmark/results/discarded_runs.json) with the reason. One multi-agent question is there because of a bug, now fixed.
-The definition of a purchase was added to the SQL instructions after this measurement. Every table and question is in [benchmark/results/summary.md](benchmark/results/summary.md),
+Runs that were stopped or invalid are kept in [discarded_runs.json](benchmark/results/discarded_runs.json) with the reason. The first run of the multi-agent cost per click question is there because of a bug, now fixed; the run counted above was made after the fix.
+The definition of a purchase was added to the SQL instructions after this measurement. The fact check of the cost per click question was corrected too: it accepted "we cannot state whether our CPC was better or worse" as a conclusion. Every table and question is in [benchmark/results/summary.md](benchmark/results/summary.md),
 and the 14 live functional tests are in [tests/functional_results.md](tests/functional_results.md).
 
 ## Project structure

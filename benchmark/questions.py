@@ -68,7 +68,8 @@ def load_questions() -> list[dict]:
          "facts": [xmas[1][0], rf"(?<!\d)(?:{xmas[1][1]}|{after_edit_day})(?!\d)", r"(?<!\d)50(?!\d)", r"budget", r"audience|combin"],
          "reference": f"{xmas[1][0]}: {xmas[1][1]} conversions in the 7 days starting on the edit day ({after_edit_day} if that day is left out: both are correct), under about 50 ({xmas[0][0]} had {xmas[0][1]}, enough). Meta recommends combining ad sets, expanding the audience, raising the budget or the cost control, or a more frequent optimization event."},
         {"id": "multi-5", "type": "SQL + Web", "question": "Was our average cost per click in November 2026 better or worse than the current industry average for Facebook ads?",
-         "facts": [number(cpc), r"better|lower|below|cheaper|less"],
+         # A conclusion is expected: "we cannot say if it is better or worse" is not one
+         "facts": [number(cpc), r"\b(?:better|lower|below|cheaper|less)\b(?! or )"],
          "reference": f"The store's average CPC in November 2026 is ${cpc:.2f}. It must be compared with a benchmark that comes from a cited web page (published averages are usually higher, so the store is cheaper)."},
         {"id": "multi-6", "type": "SQL + Documents + Web", "question": "What was the cost per purchase of our Black Friday 2026 campaign and its weakest ad set, how does it compare with the average cost per purchase of Facebook ads in e-commerce, and what does Meta advise before I change its budget?",
          "facts": [number(bf_cost), r"Stories", number(bf_stories), r"learning phase|7 days|weekly|frequent"],

@@ -176,7 +176,7 @@
   "correctness": 5,
   "relevance": 5,
   "hallucinations": [],
-  "comment": "Correctly compares CPC to benchmark and answers the question accurately.",
+  "comment": "Correctly calculates CPC and compares it to the provided industry benchmark.",
   "facts": 1.0,
   "time": "2026-12-29T22:06:09"
  },
@@ -242,5 +242,13 @@
   "comment": "Correct campaign data, but uses a 2027 benchmark and mislabels it as current/overall average.",
   "facts": 1.0,
   "time": "2026-12-30T15:23:27"
+ },
+ "multi|multi-5": {
+  "correctness": 0,
+  "relevance": 1,
+  "hallucinations": [],
+  "comment": "Correctly identifies missing benchmark but fails to answer the question as requested.",
+  "facts": 0.5,
+  "time": "2026-12-30T19:13:04"
  }
 }
