@@ -1,3 +1,53 @@
 [browser]
 # Do not send usage statistics to Streamlit
 gatherUsageStats = false
+
+[client]
+# Hide the Deploy button and the developer menu
+toolbarMode = "minimal"
+
+[server]
+# Serves the font of static/, so that the page loads nothing from another site
+enableStaticServing = true
+
+[[theme.fontFaces]]
+family = "Schibsted Grotesk"
+url = "app/static/schibsted-grotesk.woff2"
+weight = "400 900"
+style = "normal"
+
+[theme]
+base = "light"
+font = "Schibsted Grotesk, Segoe UI, sans-serif"
+codeFont = "Cascadia Code, Consolas, Menlo, monospace"
+codeFontSize = "0.8rem"
+headingFontSizes = ["2rem", "1.4rem", "1.15rem"]
+headingFontWeights = [700, 650, 650]
+baseRadius = "6px"
+primaryColor = "#56652B"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F5F0"
+textColor = "#20251A"
+borderColor = "#DEE1D5"
+linkColor = "#20251A"
+codeTextColor = "#3A4230"
+codeBackgroundColor = "#F4F5F0"
+# One colour for each kind of source: SQL (green), documents (blue), Web (orange)
+greenTextColor = "#4D5C22"
+greenBackgroundColor = "#E9EED8"
+blueTextColor = "#22557F"
+blueBackgroundColor = "#E1ECF5"
+orangeTextColor = "#8A4B10"
+orangeBackgroundColor = "#F8E9D6"
+grayTextColor = "#5C6350"
+# Notes to verify
+yellowTextColor = "#6A4F08"
+yellowBackgroundColor = "#FBF4DC"
+
+[theme.sidebar]
+backgroundColor = "#2E3622"
+secondaryBackgroundColor = "#3C462D"
+textColor = "#EEF0E6"
+borderColor = "#566140"
+primaryColor = "#8FA550"
+grayTextColor = "#C3CAB3"

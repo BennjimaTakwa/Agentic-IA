@@ -8,9 +8,9 @@ the corpus and the retriever are reused without any change ([`src/`](src/), [`da
 
 | Source | Content | Tool |
 |---|---|---|
-| 📄 Documents | 26 official Meta Help Center articles (5 PDFs, 151 chunks) | retriever of the previous project (Chroma, `bge-small-en-v1.5`) |
-| 🗄️ SQL | campaigns, ad sets and daily results of a **fictional** store (3 tables, 817 days of results) | `SELECT` written by the LLM, read-only |
-| 🌐 Web | news, versions, industry benchmarks | `ddgs` search (no API key), page links kept |
+| Documents | 26 official Meta Help Center articles (5 PDFs, 151 chunks) | retriever of the previous project (Chroma, `bge-small-en-v1.5`) |
+| SQL | campaigns, ad sets and daily results of a **fictional** store (3 tables, 817 days of results) | `SELECT` written by the LLM, read-only |
+| Web | news, versions, industry benchmarks | `ddgs` search (no API key), page links kept |
 
 ## Architecture
 
@@ -149,6 +149,7 @@ and the 14 live functional tests are in [tests/functional_results.md](tests/func
 ├── benchmark/               # questions, runner, judge, report, results/
 ├── tests/                   # offline tests with a scripted LLM
 ├── app.py, ask.py           # Streamlit interface, terminal
+├── assets/, static/         # stylesheet, font and icon of the interface
 └── mcp_server.py
 ```
 

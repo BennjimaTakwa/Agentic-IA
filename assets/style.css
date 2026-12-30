@@ -1,0 +1,28 @@
+/* Only what the theme (.streamlit/config.toml) cannot do. "st-key-..." classes come from the keys given in app.py. */
+
+[data-testid="stMainBlockContainer"] { padding-top: 4.5rem; }
+[data-testid="stSidebarHeader"] { height: 3rem; }
+
+/* A question is the heading of its answer */
+[class*="st-key-turn-"] { border-top: 1px solid #DEE1D5; padding: 1.75rem 0 1.25rem; }
+[class*="st-key-question-"] p { font-size: 1.4rem; line-height: 1.35; font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+[data-testid="stMarkdownContainer"] li::marker { font-variant-numeric: normal; }
+
+/* Source marks inside the text: small, so that the sentence stays easy to read */
+[data-testid="stMarkdownContainer"] .stMarkdownBadge { font-size: 0.7rem; font-weight: 600; padding: 0.05rem 0.3rem; border-radius: 3px; vertical-align: 0.1em; }
+
+/* Example questions: a plain list of links */
+.st-key-examples { margin-top: 1rem; }
+.st-key-examples [data-testid="stHorizontalBlock"] { border-top: 1px solid #DEE1D5; padding: 1rem 0 0.35rem; }
+.st-key-examples [data-testid="stVerticalBlock"] { gap: 0.6rem; }
+[class*="st-key-example"] button { justify-content: flex-start; text-align: left; padding: 0; min-height: 0; }
+[class*="st-key-example"] button p { font-size: 1rem; line-height: 1.5; }
+[class*="st-key-example"] button:hover p { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Secondary text: Streamlit fades it to 60%, which is too light to read easily */
+[data-testid="stCaptionContainer"], [data-testid="stExpander"] summary { color: #5C6350; opacity: 1; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"], [data-testid="stSidebar"] summary { color: #C3CAB3; }
+[data-testid="stExpander"] summary:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Long tool results scroll inside their own box */
+[class*="st-key-steps-"] pre { max-height: 13rem; overflow: auto; }
