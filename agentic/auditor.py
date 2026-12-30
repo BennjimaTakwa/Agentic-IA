@@ -7,6 +7,7 @@ numeric rules published by Meta, and the LLM is used once, to write the report.
     measure (SQL) -> detect (rules) -> advise (documents) -> report (LLM)
 """
 
+import re
 from functools import lru_cache
 from typing import TypedDict
 
@@ -115,13 +116,26 @@ def advise(state: AuditState, runtime: Runtime[TurnContext]) -> dict:
     return {"guidance": "\n\n".join(passages.values())}
 
 
+def missing_alerts(text: str, alerts: list[tuple[str, str]]) -> list[str]:
+    """Alerts of the ad sets that the LLM did not mention: a report must not hide a problem."""
+    def plain(value: str) -> str:
+        return " ".join(re.sub(r"[\u2010-\u2015\u2212-]", " - ", value).lower().split())
+
+    return [alert for _, alert in alerts if plain(alert.split(":")[0]) not in plain(text)]
+
+
 def report(state: AuditState, runtime: Runtime[TurnContext]) -> dict:
     alerts = "\n".join(f"- {text}" for _, text in state["alerts"]) or "- none"
     strengths = "\n".join(f"- {text}" for text in state["strengths"]) or "- none"
     prompt = (f"Request: {state['focus']}\n\nMetrics of the last 7 days {state['metrics_text']}\n\n"
               f"Alerts:\n{alerts}\n\nWorks well:\n{strengths}\n\nMeta's recommendations:\n{state['guidance'] or 'none needed'}")
     reply = call_llm(runtime.context, "auditor_agent", [SystemMessage(AUDIT_PROMPT), HumanMessage(prompt)])
-    return {"report": clean_text(str(reply.content))}
+    text = clean_text(str(reply.content))
+    if missing := missing_alerts(text, state["alerts"]):
+        runtime.context.trace.add("guardrail", "auditor_agent", "missing alerts added", output="\n".join(missing))
+        source_id = state["metrics_text"].split("]")[0] + "]"
+        text += "\n\n**Also flagged**\n" + "\n".join(f"- {alert} {source_id}" for alert in missing)
+    return {"report": text}
 
 
 @lru_cache(maxsize=1)

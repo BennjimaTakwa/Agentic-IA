@@ -160,10 +160,23 @@ def test_a_period_that_nobody_asked_for_is_removed(question, task, expected):
     assert remove_invented_period(task, [question]) == expected
 
 
-def test_auditor_agent(scripted):
-    llm = scripted(agent=[call(("audit_campaigns", "all active campaigns"))], auditor_agent=["Alerts [S1][D1]"])
+# Every ad set with an alert, with the dashes that the LLM likes to use
+FULL_AUDIT = ("Alerts: Catalog \u2013 Lookalike buyers, Catalog\u2011Interests decor, Christmas \u2013 Lookalike gifts, "
+              "Retargeting - Cart 30 days, Leads \u2014 Interests decor [S1][D1]")
+
+
+def test_an_alert_that_the_audit_forgets_is_added(scripted):
+    scripted(agent=[call(("audit_campaigns", "all active campaigns"))], auditor_agent=[FULL_AUDIT.replace(", Leads \u2014 Interests decor", "")])
     result = Assistant().ask("Audit my campaigns")
-    assert result["answer"] == "Alerts [S1][D1]" and result["metrics"]["llm_calls"] == 2  # the report is not rewritten
+    added = result["answer"].split("**Also flagged**")[1]
+    assert "Leads - Interests decor: 19 conversions" in added and "[S1]" in added
+    assert added.count("\n- ") == 1 and "missing alerts added" in names(result, "guardrail")
+
+
+def test_auditor_agent(scripted):
+    llm = scripted(agent=[call(("audit_campaigns", "all active campaigns"))], auditor_agent=[FULL_AUDIT])
+    result = Assistant().ask("Audit my campaigns")
+    assert result["answer"] == FULL_AUDIT and result["metrics"]["llm_calls"] == 2  # the report is not rewritten
     assert [e["name"] for e in result["trace"] if e["actor"] == "auditor_agent"] == ["measure", "detect", "advise", "scripted"]
     prompt = next(m for a, m, _ in llm.received if a == "auditor_agent")[-1].content
     assert "Christmas - Lookalike gifts: daily budget $60 is under 5 x the $16 goal ($80)" in prompt
