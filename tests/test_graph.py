@@ -240,7 +240,7 @@ def test_the_orchestrator_is_told_that_its_invented_period_was_removed(scripted)
 def test_a_cut_reply_is_visible_in_the_trace(monkeypatch):
     class FakeModel:
         def bind(self, **options):
-            assert options == {"max_tokens": 3500}
+            assert options == {"reasoning_effort": "low"}
             return self
 
         def invoke(self, messages):
@@ -248,5 +248,5 @@ def test_a_cut_reply_is_visible_in_the_trace(monkeypatch):
 
     monkeypatch.setattr(llm, "get_chat_model", lambda model: FakeModel())
     ctx = TurnContext(model="test")
-    llm.call_llm(ctx, "auditor_agent", [HumanMessage("question")], max_tokens=3500)
+    llm.call_llm(ctx, "auditor_agent", [HumanMessage("question")], reasoning_effort="low")
     assert [e["name"] for e in ctx.trace.events if e["kind"] == "error"] == ["reply cut"]

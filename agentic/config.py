@@ -9,7 +9,7 @@ JUDGE_MODEL = "qwen/qwen3.8-27b"  # another model family, to grade the benchmark
 GUARD_MODEL = "meta-llama/llama-prompt-guard-2-86m"  # detects prompt injections
 TEMPERATURE = LLM_TEMPERATURE
 REASONING_EFFORT = LLM_REASONING_EFFORT
-AUDIT_OUTPUT_TOKENS = 3500  # the audit report is longer: with 2000 it was once cut in the middle of a sentence
+AUDIT_REASONING_EFFORT = "low"  # the audit is already computed: with more reasoning, the report was cut by the token limit
 MAX_OUTPUT_TOKENS = 2000  # reasoning + answer of one call (Groq counts it in the 8,000 tokens/minute limit)
 
 # --- Limits ---

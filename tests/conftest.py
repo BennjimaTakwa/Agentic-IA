@@ -19,7 +19,7 @@ class ScriptedLLM:
         self.replies = {actor: list(items) for actor, items in replies.items()}
         self.received = []
 
-    def __call__(self, ctx, actor, messages, tools=None, json_mode=False, max_tokens=None):
+    def __call__(self, ctx, actor, messages, tools=None, json_mode=False, reasoning_effort=None):
         self.received.append((actor, messages, tools))
         reply = self.replies[actor].pop(0)
         if isinstance(reply, Exception):
