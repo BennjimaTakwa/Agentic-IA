@@ -10,6 +10,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from agentic import llm
 from agentic.config import MAX_AGENT_STEPS, OUT_OF_SCOPE
 from agentic.context import TurnContext
+from agentic.execution import SOURCE_TOOLS
 from agentic.graph import Assistant
 from agentic.llm import QuotaExceeded
 from agentic.specialists import remove_invented_period
@@ -177,7 +178,7 @@ def test_audit_combined_with_another_source_is_written_by_the_agent(scripted):
     assert Assistant().ask("Audit and compare with the market")["answer"] == "Audit [S1] and market [W1]"
 
 
-@pytest.mark.parametrize("options, hint", [({}, "No tool can be called"), ({"tools": [{}]}, "exact name"), ({"json_mode": True}, "JSON object")])
+@pytest.mark.parametrize("options, hint", [({}, "No tool can be called"), ({"tools": [SOURCE_TOOLS["web"][1]]}, "The only tools are: search_web."), ({"json_mode": True}, "JSON object")])
 def test_the_model_is_told_what_was_wrong_after_an_invalid_reply(monkeypatch, options, hint):
     received = []
 

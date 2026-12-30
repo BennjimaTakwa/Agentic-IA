@@ -5060,5 +5060,333 @@
     "detail": ""
    }
   ]
+ },
+ "multi|multi-4": {
+  "system": "multi",
+  "question_id": "multi-4",
+  "time": "2026-12-30T15:16:19",
+  "model": "openai/gpt-oss-120b",
+  "status": "answered",
+  "answer": "**Ad set “Christmas – Lookalike gifts” (ID 12) did not achieve enough conversions in the 7 days after its last significant edit (12 conversions total) to exit the learning phase**[S1].  \n\nMeta advises the following fixes when an ad set remains learning‑limited due to insufficient conversion events:  \n\n1. **Raise the budget** so the ad set can generate more optimization events[D5].  \n2. **Increase the bid or use a higher‑cost‑control** to give the delivery algorithm more flexibility[D5].  \n3. **Switch to a more frequent optimization event** (e.g., from “purchases” to “add‑to‑cart”) to collect data faster[D5].  \n\nThese actions aim to reach the roughly 50 conversions required within a week for the ad set to leave the learning phase[D8].",
+  "sources": [
+   {
+    "id": "S1",
+    "kind": "sql",
+    "title": "Campaign database",
+    "text": "ad_set_id | ad_set_name | last_significant_edit | date | conversions | left_learning\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-02 | 11 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-03 | 20 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-04 | 9 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-05 | 18 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-06 | 26 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-07 | 10 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-08 | 11 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-11 | 3 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-12 | 4 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-13 | 0 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-14 | 1 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-15 | 3 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-16 | 1 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-17 | 0 | Yes",
+    "url": "",
+    "detail": "SELECT a.ad_set_id, a.name AS ad_set_name, a.last_significant_edit, dp.date, dp.conversions, CASE WHEN EXISTS (SELECT 1 FROM daily_performance dp2 WHERE dp2.ad_set_id = a.ad_set_id AND dp2.date > date(a.last_significant_edit, '+7 day')) THEN 'Yes' ELSE 'No' END AS left_learning FROM ad_sets a JOIN campaigns c ON a.campaign_id = c.campaign_id LEFT JOIN daily_performance dp ON dp.ad_set_id = a.ad_set_id WHERE c.name = 'Christmas Gifts' AND dp.date BETWEEN date(a.last_significant_edit, '+1 day') AND date(a.last_significant_edit, '+7 day') ORDER BY a.ad_set_id, dp.date;"
+   },
+   {
+    "id": "D5",
+    "kind": "document",
+    "title": "About Learning Limited",
+    "text": "About Learning Limited\n\n- Raise your budget. If your budget is too low to receive enough optimization events, the ad set is unlikely to exit the learning phase.\n\n- Raise your bid or cost control. If your bid or cost control is too low to receive enough optimization events, the ad set is unlikely to exit the learning phase.\n\n- Change your optimization event. Consider choosing an optimization event that occurs more frequently. For example, move from purchases to add to cart. To better understand if your ad set is getting enough optimization events, you can add them as a reporting column in",
+    "url": "https://www.facebook.com/business/help/269269737396981",
+    "detail": "meta_02_learning_performance_goals.pdf, page 2, similarity 0.78"
+   },
+   {
+    "id": "D8",
+    "kind": "document",
+    "title": "About the learning phase for ad sets in Meta Ads Manager",
+    "text": "About the learning phase for ad sets in Meta Ads Manager\n\nWhen ad sets exit the learning phase\n\nWhile the delivery system never stops learning about the best way to deliver an ad set, ad sets exit the learning phase as soon as they can deliver stably. This usually occurs after about 50 results in the week after the ad set’s last significant edit. To better understand if you’re getting enough results after making a significant edit, you can view the number of results you've received and your last significant edit as reporting columns in Ads Manager. To see the results your ad set has received since its last significant edit in Meta Ads Manager:\n\n1. Go to Ads Manager and select the ad set you want to review.",
+    "url": "https://www.facebook.com/business/help/112167992830700",
+    "detail": "meta_02_learning_performance_goals.pdf, page 1, similarity 0.78"
+   }
+  ],
+  "warnings": [],
+  "architecture": "multi",
+  "metrics": {
+   "latency_s": 8.69,
+   "quota_wait_s": 25.0,
+   "llm_calls": 8,
+   "tool_calls": 4,
+   "input_tokens": 8809,
+   "output_tokens": 3333
+  },
+  "trace": [
+   {
+    "step": 1,
+    "at_s": 0.54,
+    "kind": "guardrail",
+    "actor": "input",
+    "name": "question accepted",
+    "output": "injection score 0.001"
+   },
+   {
+    "step": 2,
+    "at_s": 1.71,
+    "kind": "llm",
+    "actor": "orchestrator",
+    "name": "openai/gpt-oss-120b",
+    "output": "",
+    "tool_calls": [
+     {
+      "name": "ask_sql_agent",
+      "args": {
+       "task": "Retrieve all ad sets belonging to the campaign named 'Christmas Gifts'. For each ad set, provide: ad_set_id, ad_set_name, last_significant_edit_date, and daily conversion counts for the 7 days following that edit (date and conversions). Also indicate whether the ad set left the learning phase after that period."
+      }
+     }
+    ],
+    "input_tokens": 694,
+    "output_tokens": 392,
+    "duration_s": 0.93
+   },
+   {
+    "step": 3,
+    "at_s": 3.39,
+    "kind": "llm",
+    "actor": "sql_agent",
+    "name": "openai/gpt-oss-120b",
+    "output": "",
+    "tool_calls": [
+     {
+      "name": "query_database",
+      "args": {
+       "sql": "SELECT a.ad_set_id, a.name AS ad_set_name, a.last_significant_edit, dp.date, dp.conversions,\n       CASE WHEN EXISTS (SELECT 1 FROM daily_performance dp2 WHERE dp2.ad_set_id = a.ad_set_id AND dp2.date > date(a.last_significant_edit, '+7 day')) THEN 'Yes' ELSE 'No' END AS left_learning\nFROM ad_sets a\nJOIN campaigns c ON a.campaign_id = c.campaign_id\nLEFT JOIN daily_performance dp ON dp.ad_set_id = a.ad_set_id\nWHERE c.name = 'Christmas Gifts'\n  AND dp.date BETWEEN date(a.last_significant_edit, '+1 day') AND date(a.last_significant_edit, '+7 day')\nORDER BY a.ad_set_id, dp.date;"
+      }
+     }
+    ],
+    "input_tokens": 957,
+    "output_tokens": 844,
+    "duration_s": 1.67
+   },
+   {
+    "step": 4,
+    "at_s": 3.4,
+    "kind": "tool",
+    "actor": "sql_agent",
+    "name": "query_database",
+    "input": "SELECT a.ad_set_id, a.name AS ad_set_name, a.last_significant_edit, dp.date, dp.conversions,\n       CASE WHEN EXISTS (SELECT 1 FROM daily_performance dp2 WHERE dp2.ad_set_id = a.ad_set_id AND dp2.date > date(a.last_significant_edit, '+7 day')) THEN 'Yes' ELSE 'No' END AS left_learning\nFROM ad_sets a\nJOIN campaigns c ON a.campaign_id = c.campaign_id\nLEFT JOIN daily_performance dp ON dp.ad_set_id = a.ad_set_id\nWHERE c.name = 'Christmas Gifts'\n  AND dp.date BETWEEN date(a.last_significant_edit, '+1 day') AND date(a.last_significant_edit, '+7 day')\nORDER BY a.ad_set_id, dp.date;",
+    "output": "[S1]\nad_set_id | ad_set_name | last_significant_edit | date | conversions | left_learning\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-02 | 11 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-03 | 20 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-04 | 9 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-05 | 18 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-06 | 26 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-07 | 10 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-08 | 11 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-11 | 3 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-12 | 4 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-13 | 0 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-14 | 1 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-15 | 3 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-16 | 1 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-17 | 0 | Yes",
+    "ok": true,
+    "duration_s": 0.0
+   },
+   {
+    "step": 5,
+    "at_s": 4.36,
+    "kind": "llm",
+    "actor": "sql_agent",
+    "name": "openai/gpt-oss-120b",
+    "output": "- **Ad Set 11 – “Christmas – Advantage+”** – last edit 2026‑12‑01. Conversions after edit: 2026‑12‑02 = 11, 2026‑12‑03 = 20, 2026‑12‑04 = 9, 2026‑12‑05 = 18, 2026‑12‑06 = 26, 2026‑12‑07 = 10, 2026‑12‑08 = 11. It left the learning phase (data exists beyond day 7) [S1].\n\n- **Ad Set 12 – “Christmas – Lookalike gifts”** – last edit 2026‑12‑10. Conversions after edit: 2026‑12‑11 = 3, 2026‑12‑12 = 4, 2026‑12‑13 = 0, 2026‑12‑14 = 1, 2026‑12‑15 = 3, 2026‑12‑16 = 1, 2026‑12‑17 = 0. It also left the learning phase [S1].",
+    "tool_calls": [],
+    "input_tokens": 1575,
+    "output_tokens": 451,
+    "duration_s": 0.96
+   },
+   {
+    "step": 6,
+    "at_s": 4.36,
+    "kind": "tool",
+    "actor": "orchestrator",
+    "name": "ask_sql_agent",
+    "input": "Retrieve all ad sets belonging to the campaign named 'Christmas Gifts'. For each ad set, provide: ad_set_id, ad_set_name, last_significant_edit_date, and daily conversion counts for the 7 days following that edit (date and conversions). Also indicate whether the ad set left the learning phase after that period.",
+    "output": "- **Ad Set 11 – “Christmas – Advantage+”** – last edit 2026‑12‑01. Conversions after edit: 2026‑12‑02 = 11, 2026‑12‑03 = 20, 2026‑12‑04 = 9, 2026‑12‑05 = 18, 2026‑12‑06 = 26, 2026‑12‑07 = 10, 2026‑12‑08 = 11. It left the learning phase (data exists beyond day 7) [S1].\n\n- **Ad Set 12 – “Christmas – Lookalike gifts”** – last edit 2026‑12‑10. Conversions after edit: 2026‑12‑11 = 3, 2026‑12‑12 = 4, 2026‑12‑13 = 0, 2026‑12‑14 = 1, 2026‑12‑15 = 3, 2026‑12‑16 = 1, 2026‑12‑17 = 0. It also left the learning phase [S1].",
+    "ok": true,
+    "duration_s": 2.64
+   },
+   {
+    "step": 7,
+    "at_s": 4.89,
+    "kind": "llm",
+    "actor": "orchestrator",
+    "name": "openai/gpt-oss-120b",
+    "output": "",
+    "tool_calls": [
+     {
+      "name": "ask_documents_agent",
+      "args": {
+       "task": "Meta Help Center article on learning phase requirements: minimum number of conversion events needed for an ad set to exit learning phase, especially for conversion optimization. Include recommended actions if not enough conversions."
+      }
+     }
+    ],
+    "input_tokens": 1045,
+    "output_tokens": 149,
+    "duration_s": 0.54
+   },
+   {
+    "step": 8,
+    "at_s": 5.37,
+    "kind": "llm",
+    "actor": "documents_agent",
+    "name": "openai/gpt-oss-120b",
+    "output": "",
+    "tool_calls": [
+     {
+      "name": "search_documents",
+      "args": {
+       "query": "Meta Ads Manager learning phase minimum conversion events exit learning phase conversion optimization recommended actions not enough conversions"
+      }
+     }
+    ],
+    "input_tokens": 287,
+    "output_tokens": 86,
+    "duration_s": 0.47
+   },
+   {
+    "step": 9,
+    "at_s": 5.5,
+    "kind": "tool",
+    "actor": "documents_agent",
+    "name": "search_documents",
+    "input": "Meta Ads Manager learning phase minimum conversion events exit learning phase conversion optimization recommended actions not enough conversions",
+    "output": "[D1] About the learning phase for ad sets in Meta Ads Manager\n\n(which can cause an ad set to re-enter the learning phase).\n\nThe learning phase is necessary to help the delivery system optimize ads, so you shouldn't try to avoid the learning phase completely. Testing new creative and marketing strategies is essential for improving your performance over time.\n\nLearning limited status for ad sets\n\nIf your ad set isn’t getting enough results to exit the learning phase, the Delivery column status reads \"Learning limited.\" Learn more about ways to fix learning limited ad sets to improve your performance.\n\nLearn more\n\n- About managing ad volume\n\n- Combine ad sets and campaigns in Meta Ads Manager to reduce audience fragmentation\n\n- About learning limited\n\n- Significant edits and learning phase\n\n[D2] About the learning phase for ad sets in Meta Ads Manager\n\n- Avoid high ad volumes. When you create many ads and ad sets, the delivery system learns less about each ad and ad set than when you create fewer ads and ad sets. When you combine similar ad sets, you also combine learnings.\n\n- Use realistic budgets. If you set a small or inflated budget, the delivery system has an inaccurate indicator of the people for whom the delivery system should optimize. Set a budget large enough to get the total results needed and avoid frequent budget changes\n\n[D3] About the learning phase for ad sets in Meta Ads Manager\n\n1. Go to Ads Manager and select the ad set you want to review.\n\n2. Look for the Las",
+    "ok": true,
+    "duration_s": 0.13
+   },
+   {
+    "step": 10,
+    "at_s": 6.35,
+    "kind": "llm",
+    "actor": "documents_agent",
+    "name": "openai/gpt-oss-120b",
+    "output": "- An ad set typically leaves the learning phase after it records **about 50 conversion results** in the week following its last significant edit[D8].  \n- For **Meta Shops ads**, the system requires **at least 17 website purchases and 5 purchases on Meta** before the learning phase can finish[D3].  \n\nIf an ad set does not reach enough conversions (learning‑limited status), Meta recommends:  \n\n1. **Raise the budget** so the ad set can generate more optimization events[D5].  \n2. **Increase the bid or cost‑control** to allow more delivery opportunities[D5].  \n3. **Switch to a more frequent optimization event** (e.g., from purchases to “add‑to‑cart”) to gather enough data faster[D5].",
+    "tool_calls": [],
+    "input_tokens": 1433,
+    "output_tokens": 398,
+    "duration_s": 0.85
+   },
+   {
+    "step": 11,
+    "at_s": 6.35,
+    "kind": "tool",
+    "actor": "orchestrator",
+    "name": "ask_documents_agent",
+    "input": "Meta Help Center article on learning phase requirements: minimum number of conversion events needed for an ad set to exit learning phase, especially for conversion optimization. Include recommended actions if not enough conversions.",
+    "output": "- An ad set typically leaves the learning phase after it records **about 50 conversion results** in the week following its last significant edit[D8].  \n- For **Meta Shops ads**, the system requires **at least 17 website purchases and 5 purchases on Meta** before the learning phase can finish[D3].  \n\nIf an ad set does not reach enough conversions (learning‑limited status), Meta recommends:  \n\n1. **Raise the budget** so the ad set can generate more optimization events[D5].  \n2. **Increase the bid or cost‑control** to allow more delivery opportunities[D5].  \n3. **Switch to a more frequent optimization event** (e.g., from purchases to “add‑to‑cart”) to gather enough data faster[D5].",
+    "ok": true,
+    "duration_s": 1.46
+   },
+   {
+    "step": 12,
+    "at_s": 6.45,
+    "kind": "wait",
+    "actor": "orchestrator",
+    "name": "tokens per minute limit",
+    "output": "waited 10 s"
+   },
+   {
+    "step": 13,
+    "at_s": 17.93,
+    "kind": "llm",
+    "actor": "orchestrator",
+    "name": "openai/gpt-oss-120b",
+    "output": "**Ad set “Christmas – Lookalike gifts” (ID 12) did not achieve enough conversions in the 7 days after its last significant edit (12 conversions total) to exit the learning phase**[S1].  \n\nMeta advises the following fixes when an ad set remains learning‑limited due to insufficient conversion events:  \n\n1. **Raise the budget** so the ad set can generate more optimization events[D5].  \n2. **Increase the bid or use a higher‑cost‑control** to give the delivery algorithm more flexibility[D5].  \n3. **Switch to a more frequent optimization event** (e.g., from “purchases” to “add‑to‑cart”) to collect data faster[D5].  \n\nThese actions aim to reach the roughly 50 conversions required within a week for the ad set to leave the learning phase[D8].",
+    "tool_calls": [],
+    "input_tokens": 1266,
+    "output_tokens": 431,
+    "duration_s": 0.98
+   },
+   {
+    "step": 14,
+    "at_s": 18.01,
+    "kind": "wait",
+    "actor": "reviewer",
+    "name": "tokens per minute limit",
+    "output": "waited 14 s"
+   },
+   {
+    "step": 15,
+    "at_s": 33.68,
+    "kind": "llm",
+    "actor": "reviewer",
+    "name": "openai/gpt-oss-120b",
+    "output": "{\"action\":\"accept\",\"feedback\":\"\"}",
+    "tool_calls": [],
+    "input_tokens": 1552,
+    "output_tokens": 582,
+    "duration_s": 1.17
+   },
+   {
+    "step": 16,
+    "at_s": 33.68,
+    "kind": "reflection",
+    "actor": "reviewer",
+    "name": "accept",
+    "output": ""
+   },
+   {
+    "step": 17,
+    "at_s": 33.69,
+    "kind": "guardrail",
+    "actor": "output",
+    "name": "final checks",
+    "output": "no problem found"
+   }
+  ],
+  "evidence": [
+   {
+    "id": "S1",
+    "kind": "sql",
+    "title": "Campaign database",
+    "text": "ad_set_id | ad_set_name | last_significant_edit | date | conversions | left_learning\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-02 | 11 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-03 | 20 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-04 | 9 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-05 | 18 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-06 | 26 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-07 | 10 | Yes\n11 | Christmas - Advantage+ | 2026-12-01 | 2026-12-08 | 11 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-11 | 3 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-12 | 4 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-13 | 0 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-14 | 1 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-15 | 3 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-16 | 1 | Yes\n12 | Christmas - Lookalike gifts | 2026-12-10 | 2026-12-17 | 0 | Yes",
+    "url": "",
+    "detail": "SELECT a.ad_set_id, a.name AS ad_set_name, a.last_significant_edit, dp.date, dp.conversions, CASE WHEN EXISTS (SELECT 1 FROM daily_performance dp2 WHERE dp2.ad_set_id = a.ad_set_id AND dp2.date > date(a.last_significant_edit, '+7 day')) THEN 'Yes' ELSE 'No' END AS left_learning FROM ad_sets a JOIN campaigns c ON a.campaign_id = c.campaign_id LEFT JOIN daily_performance dp ON dp.ad_set_id = a.ad_set_id WHERE c.name = 'Christmas Gifts' AND dp.date BETWEEN date(a.last_significant_edit, '+1 day') AND date(a.last_significant_edit, '+7 day') ORDER BY a.ad_set_id, dp.date;"
+   },
+   {
+    "id": "D1",
+    "kind": "document",
+    "title": "About the learning phase for ad sets in Meta Ads Manager",
+    "text": "About the learning phase for ad sets in Meta Ads Manager\n\n(which can cause an ad set to re-enter the learning phase).\n\nThe learning phase is necessary to help the delivery system optimize ads, so you shouldn't try to avoid the learning phase completely. Testing new creative and marketing strategies is essential for improving your performance over time.\n\nLearning limited status for ad sets\n\nIf your ad set isn’t getting enough results to exit the learning phase, the Delivery column status reads \"Learning limited.\" Learn more about ways to fix learning limited ad sets to improve your performance.\n\nLearn more\n\n- About managing ad volume\n\n- Combine ad sets and campaigns in Meta Ads Manager to reduce audience fragmentation\n\n- About learning limited\n\n- Significant edits and learning phase",
+    "url": "https://www.facebook.com/business/help/112167992830700",
+    "detail": "meta_02_learning_performance_goals.pdf, page 2, similarity 0.82"
+   },
+   {
+    "id": "D2",
+    "kind": "document",
+    "title": "About the learning phase for ad sets in Meta Ads Manager",
+    "text": "About the learning phase for ad sets in Meta Ads Manager\n\n- Avoid high ad volumes. When you create many ads and ad sets, the delivery system learns less about each ad and ad set than when you create fewer ads and ad sets. When you combine similar ad sets, you also combine learnings.\n\n- Use realistic budgets. If you set a small or inflated budget, the delivery system has an inaccurate indicator of the people for whom the delivery system should optimize. Set a budget large enough to get the total results needed and avoid frequent budget changes",
+    "url": "https://www.facebook.com/business/help/112167992830700",
+    "detail": "meta_02_learning_performance_goals.pdf, page 1, similarity 0.80"
+   },
+   {
+    "id": "D3",
+    "kind": "document",
+    "title": "About the learning phase for ad sets in Meta Ads Manager",
+    "text": "About the learning phase for ad sets in Meta Ads Manager\n\n1. Go to Ads Manager and select the ad set you want to review.\n\n2. Look for the Last significant edit column, which shows when you last made a change that could reset the learning phase. If you don't see this column, click Columns and add it to your view.\n\n3. Check the Results column to review the number of results. Note: If you have customized columns, you may need to add Last significant edit and Results as columns.\n\nNote: For Shops ads, you need a minimum of 17 purchases through your website and 5 through Meta for the learning phase to complete.\n\nBest practices for ad sets during the learning phase\n\nDuring the learning phase, ad sets are less stable and usually have a higher CPA. To avoid behaviors that prevent ad sets from leaving the learning phase:",
+    "url": "https://www.facebook.com/business/help/112167992830700",
+    "detail": "meta_02_learning_performance_goals.pdf, page 1, similarity 0.80"
+   },
+   {
+    "id": "D4",
+    "kind": "document",
+    "title": "About the learning phase for ad sets in Meta Ads Manager",
+    "text": "About the learning phase for ad sets in Meta Ads Manager\n\n- Wait to edit your ad set until it's out of the learning phase. During the learning phase, performance is less stable, so your results aren't necessarily indicative of future performance. By editing an ad, ad set or campaign during the learning phase, you reset learning and delay our delivery system’s ability to optimize.\n\n- Avoid unnecessary edits that cause ad sets to re-enter the learning phase. Edits that meaningfully change how your ad set might perform in the future can cause an ad set to re- enter the learning phase. Only edit your ads or ad set when you have reason to believe that the edit should improve performance.",
+    "url": "https://www.facebook.com/business/help/112167992830700",
+    "detail": "meta_02_learning_performance_goals.pdf, page 1, similarity 0.79"
+   },
+   {
+    "id": "D5",
+    "kind": "document",
+    "title": "About Learning Limited",
+    "text": "About Learning Limited\n\n- Raise your budget. If your budget is too low to receive enough optimization events, the ad set is unlikely to exit the learning phase.\n\n- Raise your bid or cost control. If your bid or cost control is too low to receive enough optimization events, the ad set is unlikely to exit the learning phase.\n\n- Change your optimization event. Consider choosing an optimization event that occurs more frequently. For example, move from purchases to add to cart. To better understand if your ad set is getting enough optimization events, you can add them as a reporting column in",
+    "url": "https://www.facebook.com/business/help/269269737396981",
+    "detail": "meta_02_learning_performance_goals.pdf, page 2, similarity 0.78"
+   },
+   {
+    "id": "D6",
+    "kind": "document",
+    "title": "About the learning phase for ad sets in Meta Ads Manager",
+    "text": "About the learning phase for ad sets in Meta Ads Manager\n\nThe learning phase is the period when the delivery system still needs to learn about how an ad set may deliver and perform. During the learning phase, the delivery system is exploring the best way to deliver your ad set when you either create a new ad or ad set or make a significant edit to an existing one. The Delivery column in Meta Ads Manager reads \"Learning\" when an ad set is currently in the learning phase.\n\nWhen ad sets exit the learning phase",
+    "url": "https://www.facebook.com/business/help/112167992830700",
+    "detail": "meta_02_learning_performance_goals.pdf, page 1, similarity 0.78"
+   },
+   {
+    "id": "D7",
+    "kind": "document",
+    "title": "How to choose an ad objective in Meta Ads Manager",
+    "text": "How to choose an ad objective in Meta Ads Manager\n\nMatch ad goals to Ads Manager campaign objectives\n\nIf you've been creating ads through Facebook Ad Center, Meta Business Suite or Instagram, you may be familiar with ad goals like Get more messages or Get more website visitors. These ad goals are simplified packages that automatically set your campaign objective, conversion location and performance goal in the background.\n\nWhen you switch to Ads Manager, you choose these settings yourself:\n\n- Campaign objective is the overall result you want from your ad campaign.\n\n- Conversion location is where you want people to take action, such as your website or a messaging app.\n\n- Performance goal is the specific outcome that Ads Manager optimizes your ad delivery for.\n\nLearn more about ad goals and Ads Manager campaign settings.",
+    "url": "https://www.facebook.com/business/help/1438417719786914",
+    "detail": "meta_05_objectives_audience_creative.pdf, page 2, similarity 0.78"
+   },
+   {
+    "id": "D8",
+    "kind": "document",
+    "title": "About the learning phase for ad sets in Meta Ads Manager",
+    "text": "About the learning phase for ad sets in Meta Ads Manager\n\nWhen ad sets exit the learning phase\n\nWhile the delivery system never stops learning about the best way to deliver an ad set, ad sets exit the learning phase as soon as they can deliver stably. This usually occurs after about 50 results in the week after the ad set’s last significant edit. To better understand if you’re getting enough results after making a significant edit, you can view the number of results you've received and your last significant edit as reporting columns in Ads Manager. To see the results your ad set has received since its last significant edit in Meta Ads Manager:\n\n1. Go to Ads Manager and select the ad set you want to review.",
+    "url": "https://www.facebook.com/business/help/112167992830700",
+    "detail": "meta_02_learning_performance_goals.pdf, page 1, similarity 0.78"
+   }
+  ]
  }
 }

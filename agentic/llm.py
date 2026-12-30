@@ -19,7 +19,8 @@ from src.config import PROJECT_ROOT
 MAX_ATTEMPTS = 4
 # Added to the messages after an invalid reply: sending the same request again usually gives the same error
 NO_TOOL_LEFT = "No tool can be called any more. Write your answer now, as plain text, with the results above. Say what is missing."
-INVALID_CALL = "Your last reply was not valid. Call a tool with its exact name and arguments, or write your answer as plain text."
+INVALID_CALL = ("Your last reply was not valid. The only tools are: {names}. Call one with its exact name and arguments, or write your "
+                "answer as plain text. There is no tool to run code: do the calculations yourself.")
 INVALID_JSON = "Your last reply was not valid. Reply with one valid JSON object and nothing else."
 
 
@@ -66,6 +67,10 @@ def clean_text(text: str) -> str:
     ).strip()
 
 
+def tool_names(tools: list[dict]) -> str:
+    return ", ".join(tool["function"]["name"] for tool in tools)
+
+
 def call_llm(
     ctx: TurnContext, actor: str, messages: list[BaseMessage], tools: list | None = None, json_mode: bool = False
 ) -> AIMessage:
@@ -94,7 +99,7 @@ def call_llm(
             ctx.trace.add("error", actor, "invalid LLM output, retried", output=str(error)[:300])
             if attempt >= 3:
                 raise
-            hint = INVALID_JSON if json_mode else INVALID_CALL if tools else NO_TOOL_LEFT
+            hint = INVALID_JSON if json_mode else INVALID_CALL.format(names=tool_names(tools)) if tools else NO_TOOL_LEFT
             messages = [*messages, HumanMessage(hint)]
         except (groq.APIConnectionError, groq.InternalServerError) as error:  # includes timeouts
             ctx.trace.add("error", actor, "API error, retried", output=str(error)[:300])

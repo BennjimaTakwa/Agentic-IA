@@ -65,5 +65,21 @@
   ],
   "evidence": [],
   "reason": "The agent answered 'not enough information' without any search. Fixed in agentic/graph.py (after_agent), then this question was run again."
+ },
+ "multi|multi-3": {
+  "system": "multi",
+  "question_id": "multi-3",
+  "time": "2026-12-29T22:10:00",
+  "model": "openai/gpt-oss-120b",
+  "status": "error",
+  "reason": "A specialist called a tool at its last step, where no tool is allowed. The API refused the call three times (error 400, tool_use_failed). The retry message was fixed and only this question was run again."
+ },
+ "multi|multi-5": {
+  "system": "multi",
+  "question_id": "multi-5",
+  "time": "2026-12-30T15:14:00",
+  "model": "openai/gpt-oss-120b",
+  "status": "error",
+  "reason": "The model called a tool named 'exec', which does not exist. The API refused the call three times (error 400, tool_use_failed). The retry message now lists the real tools and only this question was run again."
  }
 }
