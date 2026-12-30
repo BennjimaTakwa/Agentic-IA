@@ -111,16 +111,26 @@ Mean per question, one run per question. Quality is graded out of 5 by an LLM ju
 
 | System | Correctness | Expected facts | Time | LLM calls | Tokens |
 |---|---|---|---|---|---|
-| Classic RAG | 0.2 | 14% | 1.0 s | 1.0 | 1,733 |
-| Agentic RAG, 3 sources | 4.8 | 96% | 4.9 s | 4.7 | 9,258 |
+| Classic RAG | 0.0 | 14% | 1.0 s | 1.0 | 1,733 |
+| Agentic RAG, 3 sources (single agent) | 4.3 | 96% | 4.9 s | 4.7 | 9,258 |
+
+**Single agent or multi-agent: the 5 questions measured correctly for both**
+
+| Architecture | Correctness | Expected facts | Time without the Web search itself | LLM calls | Tokens |
+|---|---|---|---|---|---|
+| Single agent | 4.2 | 95% | 3.2 s | 4.6 | 9,347 |
+| Multi-agent | 4.2 | 91% | 9.7 s | 8.4 | 10,614 |
 
 ![Added value of SQL and the Web](benchmark/results/comparison_multi.png)
 
 - On the documents alone, the agent brings no gain: it costs 2.6 times more tokens and takes 4 times longer for slightly less complete answers.
 - The gain comes from the new sources: the classic RAG cannot answer these questions, and says so for 4 of the 6.
-- The judge is not enough to find every error. It noticed one wrong figure (a cost per purchase that also counts the leads), but it gave 5/5 to an answer whose advice no source supports. The output guardrail had flagged that answer to the user.
+- The multi-agent architecture gives the same quality with 1.8 times more LLM calls, so the single agent is the default.
+- The LLM judge is not stable: it graded the same answers twice, and gave 4.8 then 4.3 to the single agent. Use the grades as an indication.
 
-The measurement of the multi-agent architecture is still running. Every table and question is in [benchmark/results/summary.md](benchmark/results/summary.md).
+Runs that were stopped or invalid are kept in [discarded_runs.json](benchmark/results/discarded_runs.json) with the reason. One multi-agent question is there because of a bug, now fixed.
+The definition of a purchase was added to the SQL instructions after this measurement. Every table and question is in [benchmark/results/summary.md](benchmark/results/summary.md),
+and the 14 live functional tests are in [tests/functional_results.md](tests/functional_results.md).
 
 ## Project structure
 
