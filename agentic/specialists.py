@@ -4,7 +4,8 @@ import re
 from functools import lru_cache
 from typing import TypedDict
 
-from langchain_core.messages import HumanMessage, SystemMessage
+import groq
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 
@@ -45,7 +46,14 @@ def build_specialist(source: str):
     def think(state: SpecialistState, runtime: Runtime[TurnContext]) -> dict:
         last = state["steps"] + 1 >= MAX_SPECIALIST_STEPS
         messages = state["messages"] + ([HumanMessage(LAST_STEP)] if last else [])
-        reply = call_llm(runtime.context, actor, messages, tools=None if last else [spec])
+        try:
+            reply = call_llm(runtime.context, actor, messages, tools=None if last else [spec])
+        except groq.BadRequestError:  # it keeps writing invalid tool calls: its results are still useful to the orchestrator
+            found = [str(m.content) for m in state["messages"] if isinstance(m, ToolMessage)]
+            if not found:
+                raise
+            runtime.context.trace.add("error", actor, "no report written, raw results sent", output=f"{len(found)} results")
+            reply = AIMessage("The specialist could not write its report. Its raw results:\n\n" + "\n\n".join(found))
         return {"messages": state["messages"] + [reply], "steps": state["steps"] + 1}
 
     def act(state: SpecialistState, runtime: Runtime[TurnContext]) -> dict:

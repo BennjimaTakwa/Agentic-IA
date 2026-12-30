@@ -165,6 +165,20 @@ FULL_AUDIT = ("Alerts: Catalog \u2013 Lookalike buyers, Catalog\u2011Interests d
               "Retargeting - Cart 30 days, Leads \u2014 Interests decor [S1][D1]")
 
 
+def bad_request():
+    response = httpx.Response(400, request=httpx.Request("POST", "https://example.com"))
+    return groq.BadRequestError("Tool choice is none, but model called a tool", response=response, body=None)
+
+
+def test_a_specialist_that_cannot_write_its_report_sends_its_results(scripted):
+    llm = scripted(orchestrator=[call(("ask_web_agent", "Average CPC")), "The CPC is $0.70 [W1]"], reviewer=[ACCEPT],
+                   web_agent=[call(("search_web", "cpc")), bad_request()])
+    result = Assistant("multi").ask("What is the average CPC?")
+    assert result["status"] == "answered" and [s["id"] for s in result["sources"]] == ["W1"]
+    second_step = [m for a, m, _ in llm.received if a == "orchestrator"][1]
+    assert "raw results" in second_step[-1].content and "The average CPC is $0.70." in second_step[-1].content
+
+
 def test_an_alert_that_the_audit_forgets_is_added(scripted):
     scripted(agent=[call(("audit_campaigns", "all active campaigns"))], auditor_agent=[FULL_AUDIT.replace(", Leads \u2014 Interests decor", "")])
     result = Assistant().ask("Audit my campaigns")
@@ -205,8 +219,7 @@ def test_the_model_is_told_what_was_wrong_after_an_invalid_reply(monkeypatch, op
         def invoke(self, messages):
             received.append(messages)
             if len(received) == 1:
-                response = httpx.Response(400, request=httpx.Request("POST", "https://example.com"))
-                raise groq.BadRequestError("Tool choice is none, but model called a tool", response=response, body=None)
+                raise bad_request()
             return AIMessage("The report.")
 
     monkeypatch.setattr(llm, "get_chat_model", lambda model: FakeModel())
